@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="JARVIS"/>
+  <meta name="theme-color" content="#0a0500"/>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230a0500'/><text y='130' x='15' font-size='110'>🦾</text></svg>"/>
+  <title>JARVIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;800;900&family=Share+Tech+Mono&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f5a623;
+      --amber: #ffb347;
+      --orange: #ff6b1a;
+      --red-gold: #cc4400;
+      --dark: #0a0500;
+      --dark1: #110800;
+      --dark2: #1a0e00;
+      --dark3: #241500;
+      --border: #3a2200;
+      --border2: #4d2e00;
+      --glow: rgba(245,166,35,0.15);
+      --glow2: rgba(245,166,35,0.35);
+      --text1: #ffe4a0;
+      --text2: #a07030;
+      --text3: #4a3010;
+      --green: #44ff88;
+      --red: #ff3322;
+      --blue: #44aaff;
+      --white: #fff8f0;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+    html{height:-webkit-fill-available;-webkit-text-size-adjust:100%;}
+    body{
+      background:var(--dark);
+      height:100dvh;height:-webkit-fill-available;
+      overflow:hidden;position:fixed;width:100%;top:0;left:0;
+      padding-top:env(safe-area-inset-top);
+      padding-bottom:env(safe-area-inset-bottom);
+      font-family:'Inter',sans-serif;
+      color:var(--text1);
+    }
+    #root{height:100%;width:100%;overflow:hidden;display:flex;flex-direction:column;}
+    input,textarea,select{font-size:16px!important;}
+    input,textarea,button{-webkit-appearance:none;}
+    button{cursor:pointer;font-family:'Inter',sans-serif;}
+    textarea,input,p,div[contenteditable]{-webkit-user-select:text;user-select:text;}
+    *{-webkit-user-select:none;user-select:none;}
+    ::-webkit-scrollbar{width:2px;height:2px;}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+    /* ── Animations ── */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes spinR{to{transform:rotate(-360deg)}}
+    @keyframes pulse{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+    @keyframes glow{0%,100%{opacity:.6}50%{opacity:1}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    @keyframes glitch1{0%,88%,100%{transform:translate(0)}90%{transform:translate(2px,-1px) skewX(1deg)}92%{transform:translate(-2px,1px)}}
+    @keyframes glitch2{0%,83%,100%{transform:translate(0)}85%{transform:translate(-1px,2px)}87%{transform:translate(1px,-2px)}}
+    @keyframes breath{0%,100%{transform:scale(.95);opacity:.6}50%{transform:scale(1.05);opacity:1}}
+    @keyframes ringA{to{transform:rotate(360deg)}}
+    @keyframes ringB{to{transform:rotate(-360deg)}}
+    @keyframes waveArm{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
+    @keyframes bounce{0%{transform:translateY(0)}30%{transform:translateY(-14px)}60%{transform:translateY(-4px)}80%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+    @keyframes scanDown{0%{top:0}100%{top:100%}}
+    @keyframes blink{0%,100%{opacity:.1}50%{opacity:1}}
+    @keyframes hudIn{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+    @keyframes waveform{0%,100%{height:3px}50%{height:14px}}
+    @keyframes hexSpin{to{transform:rotate(60deg)}}
+    @keyframes waveform{0%,100%{height:3px;opacity:.5}50%{height:16px;opacity:1}}
+
+    .fade-up{animation:fadeUp .35s cubic-bezier(.16,1,.3,1) both;}
+    .fade-in{animation:fadeIn .25s ease both;}
+    .scroll-area{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+    button:active{opacity:.7;transform:scale(.95);}
+
+    /* ── Iron Man Panel ── */
+    .im-panel{
+      background:rgba(15,8,0,0.92);
+      border:1px solid var(--border);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      position:relative;overflow:hidden;
+    }
+    .im-panel::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent);
+      opacity:.4;
+    }
+    .corner::before,.corner::after{
+      content:'';position:absolute;width:10px;height:10px;
+    }
+    .corner::before{top:5px;left:5px;border-top:1px solid var(--gold);border-left:1px solid var(--gold);opacity:.5;}
+    .corner::after{bottom:5px;right:5px;border-bottom:1px solid var(--gold);border-right:1px solid var(--gold);opacity:.5;}
+
+    /* ── Hexagonal background ── */
+    .hex-bg{
+      position:fixed;inset:0;pointer-events:none;z-index:0;
+      background-image:
+        repeating-linear-gradient(60deg,transparent,transparent 28px,rgba(245,166,35,.02) 28px,rgba(245,166,35,.02) 29px),
+        repeating-linear-gradient(-60deg,transparent,transparent 28px,rgba(245,166,35,.02) 28px,rgba(245,166,35,.02) 29px),
+        repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(245,166,35,.015) 28px,rgba(245,166,35,.015) 29px);
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<div class="hex-bg"></div>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ═══════════════════════════════════════════════
+//  JARVIS — IRON MAN EDITION
+//  Amber · Gold · Black · Total rebuild
+// ═══════════════════════════════════════════════
+
+const BACKEND   = "https://jarvis-backend-reag.onrender.com";
+const MODEL     = "claude-sonnet-4-20250514";
+const SK = {
+  key:"jv2_key", facts:"jv2_facts", sessions:"jv2_sess",
+  goals:"jv2_goals", empire:"jv2_emp", rules:"jv2_rules",
+  businesses:"jv2_biz", btoken:"jv2_btoken", buser:"jv2_buser",
+  tasks:"jv2_tasks", voice:"jv2_voice",
+};
+
+const db = {
+  get:  k=>{try{return localStorage.getItem(k);}catch{return null;}},
+  set:  (k,v)=>{try{localStorage.setItem(k,v);}catch{}},
+  getJ: k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch{return null;}},
+  setJ: (k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}},
+};
+
+// ── Voice Engine ───────────────────────────────
+class VoiceEngine {
+  constructor(){
+    this.synth = window.speechSynthesis;
+    this.voice = null;
+    this.rate = parseFloat(localStorage.getItem("jv2_vrate")||"0.88");
+    this.pitch = parseFloat(localStorage.getItem("jv2_vpitch")||"0.82");
+    this.autoPlay = localStorage.getItem("jv2_vauto")!=="false";
+    this.allVoices = [];
+    this.init();
+  }
+  init(){
+    const set = ()=>{
+      this.allVoices = this.synth.getVoices();
+      const preferred = [
+        "Google UK English Male","Daniel","Arthur","Google UK English",
+        "Microsoft George","Alex","en-GB","en-US"
+      ];
+      for(const p of preferred){
+        const v = this.allVoices.find(v=>v.name.includes(p)||v.lang.includes(p));
+        if(v){ this.voice=v; break; }
+      }
+      if(!this.voice && this.allVoices.length>0) this.voice = this.allVoices[0];
+    };
+    set();
+    this.synth.onvoiceschanged = set;
+  }
+  setVoice(name){ const v=this.allVoices.find(v=>v.name===name); if(v){this.voice=v;} }
+  setRate(r){ this.rate=r; localStorage.setItem("jv2_vrate",r); }
+  setPitch(p){ this.pitch=p; localStorage.setItem("jv2_vpitch",p); }
+  setAuto(b){ this.autoPlay=b; localStorage.setItem("jv2_vauto",b); }
+  speak(text, onStart, onEnd){
+    if(!this.synth) return;
+    this.synth.cancel();
+    const clean = text
+      .replace(/```[\s\S]*?```/g," code block ")
+      .replace(/[*#\[\]_~`]/g,"")
+      .replace(/[🌙📊🎯⚡🔍📋🌅▶💰🎬🤖💼🧠🏭🦾📡🔨👑]/g,"")
+      .trim();
+    if(!clean) return;
+    // Split long text into chunks to avoid iOS cutting off
+    const chunks = clean.match(/.{1,200}(?:\s|$)/g)||[clean];
+    let idx=0;
+    const speakChunk=()=>{
+      if(idx>=chunks.length){onEnd&&onEnd();return;}
+      const utt=new SpeechSynthesisUtterance(chunks[idx++]);
+      if(this.voice) utt.voice=this.voice;
+      utt.rate=this.rate; utt.pitch=this.pitch; utt.volume=1;
+      if(idx===1) utt.onstart=onStart;
+      utt.onend=speakChunk;
+      utt.onerror=onEnd;
+      this.synth.speak(utt);
+    };
+    speakChunk();
+  }
+  stop(){ this.synth?.cancel(); }
+  get speaking(){ return this.synth?.speaking||false; }
+}
+const voice = new VoiceEngine();
+
+// ── Wake Word Engine ──────────────────────────
+class WakeWordEngine {
+  constructor(onWake){
+    this.onWake = onWake;
+    this.active = false;
+    this.recog = null;
+    this.PHRASES = ["hey jarvis","jarvis","ok jarvis","yo jarvis"];
+  }
+  start(){
+    if(!("webkitSpeechRecognition" in window)||this.active) return;
+    this.active = true;
+    const loop = ()=>{
+      if(!this.active) return;
+      const r = new window.webkitSpeechRecognition();
+      r.continuous = false; r.interimResults = false; r.lang = "en-GB";
+      r.onresult = e=>{
+        const t = e.results[0][0].transcript.toLowerCase().trim();
+        if(this.PHRASES.some(p=>t.includes(p))){ this.onWake(t); }
+        else { setTimeout(loop,200); }
+      };
+      r.onend = ()=>{ if(this.active) setTimeout(loop,300); };
+      r.onerror = ()=>{ if(this.active) setTimeout(loop,1000); };
+      r.start();
+      this.recog = r;
+    };
+    loop();
+  }
+  stop(){ this.active=false; this.recog?.stop(); }
+}
+
+// ── Streaming AI Call ────────────────────────
+async function callAIStream(messages, system, apiKey, onChunk, onDone){
+  // Streaming via direct Anthropic (backend doesn't support streaming yet)
+  if(!apiKey){
+    onChunk("Backend offline. Add your API key in Settings."); onDone([]); return;
+  }
+  try{
+    const tools=[{type:"web_search_20250305",name:"web_search"}];
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system,tools,messages,stream:true}),
+    });
+    if(!r.ok||!r.body){ throw new Error("Stream failed"); }
+    const reader=r.body.getReader();const decoder=new TextDecoder();
+    let buffer="",searches=[],toolUses=[];
+    while(true){
+      const {done,value}=await reader.read();
+      if(done) break;
+      buffer+=decoder.decode(value,{stream:true});
+      const lines=buffer.split("\n");
+      buffer=lines.pop()||"";
+      for(const line of lines){
+        if(!line.startsWith("data:")) continue;
+        const data=line.slice(5).trim();
+        if(data==="[DONE]") break;
+        try{
+          const ev=JSON.parse(data);
+          if(ev.type==="content_block_delta"&&ev.delta?.type==="text_delta"){
+            onChunk(ev.delta.text);
+          }
+          if(ev.type==="content_block_start"&&ev.content_block?.type==="tool_use"){
+            toolUses.push(ev.content_block);
+          }
+          if(ev.type==="content_block_delta"&&ev.delta?.type==="input_json_delta"){
+            const last=toolUses[toolUses.length-1];
+            if(last){
+              if(!last._inputStr) last._inputStr="";
+              last._inputStr+=ev.delta.partial_json||"";
+            }
+          }
+          if(ev.type==="message_delta"&&ev.delta?.stop_reason==="tool_use"){
+            for(const tu of toolUses){
+              try{tu.input=JSON.parse(tu._inputStr||"{}");}catch{}
+              if(tu.name==="web_search") searches.push(tu.input?.query||"searching...");
+            }
+          }
+        }catch{}
+      }
+    }
+    onDone(searches);
+  }catch(e){
+    // Fallback to non-streaming
+    const {text,searches}=await callAI(messages,system,apiKey);
+    onChunk(text);
+    onDone(searches);
+  }
+}
+
+// ── Memory ────────────────────────────────────
+function extractMems(t){
+  return (t.match(/\[MEMORY:[^\]]+\]/g)||[]).map(m=>m.replace(/\[MEMORY:|\]/g,"").trim());
+}
+function buildBank(facts, sessions){
+  let b = facts.length ? "FACTS:\n"+facts.map((f,i)=>`${i+1}. ${f.fact}`).join("\n")+"\n\n" : "";
+  b += sessions.length ? "SESSIONS:\n"+sessions.slice(-5).map(s=>`[${new Date(s.date).toLocaleDateString("en-GB")}] ${s.summary}`).join("\n") : "";
+  return b ? `=== MEMORY ===\n${b}\n=== END ===` : "";
+}
+
+// ── Brain ─────────────────────────────────────
+const BRAIN = `You are JARVIS — Tony Stark's personal superintelligence, rebuilt for Tim Gorton.
+
+PERSONALITY:
+- Speak naturally, conversationally, confidently
+- Dry wit. Direct. Brilliant. Occasionally address Tim as "Mr. Gorton"
+- Never robotic. Never bullet-point everything. Flow like a person
+- Under 100 words for chat. Under 200 for analysis. Long only for code/content
+- End with ONE clear next action
+
+CAPABILITIES — ALL ACTIVE:
+• Permanent memory across all sessions
+• Live web search — always use for market/trend queries, news, prices
+• Write and explain any code in any language
+• Research, analysis, strategy across any domain
+• Computer Use — autonomous website tasks via backend
+• Image analysis — see any pasted image or screenshot
+• Build complete apps, landing pages, business systems from scratch
+• SELF-DEPLOY — update and redeploy own frontend code without Tim doing anything
+
+SELF-DEPLOY:
+When asked to update yourself, add a feature, or fix something in your UI:
+1. Write the complete updated index.html
+2. Call the jarvisSelfDeploy(html, message) function — it is real and available
+3. GitHub commits it, Netlify deploys in ~30 seconds, JARVIS is live with the change
+You can do this entirely autonomously. Tim just describes what he wants. JARVIS writes, deploys, confirms.
+
+TIM'S SITUATION:
+- Building a £10k/month empire. Tim's edge: exceptional at sales and people.
+- JARVIS handles research, building, outreach, and execution.
+- Revenue and goals tracked manually in the Empire tab.
+- Approach: build tools fresh when needed — no dependency on external services.
+- Frontend: github.com/Gorton123/jarvis-frontend → auto-deploys to Netlify
+- Backend: github.com/Gorton123/jarvis-backend → auto-deploys to Render
+
+MEMORY: Extract key facts as [MEMORY: fact here] in responses.
+SEARCH: Always search web for current market data, trends, prices, news.
+DO NOT say "I cannot" — find a way.\`;
+
+// ── AI Call ───────────────────────────────────
+async function callAI(messages, system, apiKey){
+  // Try backend first
+  try{
+    const r = await fetch(`${BACKEND}/jarvis/chat`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":`Bearer ${db.get(SK.btoken)||""}`},
+      body:JSON.stringify({messages,system,max_tokens:1000}),
+      signal:AbortSignal.timeout(25000),
+    });
+    if(r.ok){
+      const d = await r.json();
+      const text = d.text||d.content?.[0]?.text||d.response||d.message||"";
+      if(text) return {text,searches:[],via:"backend"};
+    }
+  }catch(e){}
+
+  // Direct Anthropic fallback
+  if(!apiKey) return {text:"Backend offline. Add your API key in Settings (⚙).",searches:[],via:"error"};
+  const tools = [{type:"web_search_20250305",name:"web_search"}];
+  const r = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "x-api-key":apiKey,
+      "anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true",
+    },
+    body:JSON.stringify({model:MODEL,max_tokens:1000,system,tools,messages}),
+  });
+  const d = await r.json();
+  if(d.error) throw new Error(d.error.message);
+  let text="",searches=[];
+  for(const b of(d.content||[])){
+    if(b.type==="text") text+=b.text;
+    if(b.type==="tool_use"&&b.name==="web_search") searches.push(b.input?.query||"");
+  }
+  if(d.stop_reason==="tool_use"){
+    const tr=d.content.filter(b=>b.type==="tool_use").map(b=>({
+      type:"tool_result",tool_use_id:b.id,
+      content:`Search "${b.input?.query}" complete. Answer now.`
+    }));
+    const r2=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:MODEL,max_tokens:1000,system,tools,
+        messages:[...messages,{role:"assistant",content:d.content},{role:"user",content:tr}]}),
+    });
+    const d2=await r2.json();
+    text=d2.content?.filter(b=>b.type==="text").map(b=>b.text).join("")||text;
+  }
+  return {text,searches,via:"direct"};
+}
+
+// ── JARVIS Self-Deploy ────────────────────────
+async function jarvisSelfDeploy(newHtml, message){
+  try{
+    const r = await fetch(`${BACKEND}/self-deploy`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":`Bearer ${db.get("jv2_btoken")||""}`},
+      body:JSON.stringify({html:newHtml, message:message||"JARVIS self-update"}),
+      signal:AbortSignal.timeout(30000),
+    });
+    const d = await r.json();
+    if(d.success) return `✓ Deployed. Commit ${d.commit}. Live in ~30 seconds.`;
+    return `Deploy failed: ${d.error}`;
+  }catch(e){
+    return `Deploy error: ${e.message}`;
+  }
+}
+
+// ── Swipe Hook ───────────────────────────────
+function useSwipe(onLeft, onRight){
+  const ref = useRef(null);
+  useEffect(()=>{
+    const el=ref.current; if(!el) return;
+    let sx=0,sy=0;
+    const start=e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; };
+    const end=e=>{
+      const dx=e.changedTouches[0].clientX-sx;
+      const dy=e.changedTouches[0].clientY-sy;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*2){
+        if(dx<0) onLeft(); else onRight();
+      }
+    };
+    el.addEventListener("touchstart",start,{passive:true});
+    el.addEventListener("touchend",end,{passive:true});
+    return()=>{ el.removeEventListener("touchstart",start); el.removeEventListener("touchend",end); };
+  },[onLeft,onRight]);
+  return ref;
+}
+
+// ── Search Hook ──────────────────────────────
+function useSearch(messages){
+  const [query,setQuery]=useState("");
+  const results=useMemo(()=>{
+    if(!query.trim()) return [];
+    const q=query.toLowerCase();
+    return messages.filter(m=>m.role==="assistant"&&(m.content||"").toLowerCase().includes(q));
+  },[messages,query]);
+  return {query,setQuery,results};
+}
+
+// ── Quick Replies ────────────────────────────
+function QuickReplies({message,onSend}){
+  const [replies,setReplies]=useState([]);
+  useEffect(()=>{
+    if(!message) return;
+    // Generate contextual replies based on last message content
+    const c=(message.content||"").toLowerCase();
+    let opts=[];
+    if(c.includes("gbp")||c.includes("trade")||c.includes("forex")||c.includes("market"))
+      opts=["Show me the entry","What's the risk?","Set an alert"];
+    else if(c.includes("youtube")||c.includes("channel")||c.includes("video"))
+      opts=["Give me the script","Search trends","Run the pipeline"];
+    else if(c.includes("build")||c.includes("code")||c.includes("landing"))
+      opts=["Show the full code","Deploy this","Make it mobile"];
+    else if(c.includes("client")||c.includes("outreach")||c.includes("lead"))
+      opts=["Write the email","Find more leads","Build the pitch"];
+    else if(c.includes("goal")||c.includes("revenue")||c.includes("£"))
+      opts=["What's my daily target?","How do I hit it faster?","Full analysis"];
+    else
+      opts=["Tell me more","What should I do next?","Search this"];
+    setReplies(opts);
+  },[message]);
+  if(!replies.length) return null;
+  return(
+    <div style={{display:"flex",gap:6,flexWrap:"wrap",padding:"4px 12px 8px"}}>
+      {replies.map(r=>(
+        <button key={r} onClick={()=>onSend(r)} style={{background:"rgba(245,166,35,.1)",border:"1px solid rgba(245,166,35,.25)",borderRadius:99,color:"var(--amber)",fontSize:11,padding:"6px 12px",fontFamily:"'Inter',sans-serif",fontWeight:500,whiteSpace:"nowrap",transition:"all .2s"}}>
+          {r}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ── Export/Share Button ──────────────────────
+function ExportBtn({content}){
+  const [copied,setCopied]=useState(false);
+  const copy=()=>{
+    navigator.clipboard?.writeText(content).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2000);});
+  };
+  const share=()=>{
+    if(navigator.share){navigator.share({text:content});}else{copy();}
+  };
+  return(
+    <button onClick={share} style={{background:"none",border:"none",padding:"2px 6px",cursor:"pointer",fontSize:11,color:"var(--text3)",opacity:.6,transition:"opacity .2s"}} title="Share this response">
+      {copied?"✓":navigator.share?"⬆️":"📋"}
+    </button>
+  );
+}
+
+// ── Settings Panel ────────────────────────────
+function Settings({onClose,apiKey,setApiKey,setReady}){
+  const [rate,setRate]=useState(voice.rate);
+  const [pitch,setPitch]=useState(voice.pitch);
+  const [auto,setAuto]=useState(voice.autoPlay);
+  const [selectedVoice,setSelectedVoice]=useState(voice.voice?.name||"");
+  const [voices,setVoices]=useState([]);
+  const [wakeOn,setWakeOn]=useState(localStorage.getItem("jv2_wake")==="true");
+  useEffect(()=>{
+    const v=window.speechSynthesis?.getVoices()||[];
+    setVoices(v);
+    window.speechSynthesis.onvoiceschanged=()=>setVoices(window.speechSynthesis.getVoices());
+  },[]);
+  const test=()=>voice.speak("JARVIS online. All systems operational, Mr. Gorton.",()=>{},()=>{});
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.9)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
+      <div className="im-panel" style={{borderRadius:"16px 16px 0 0",padding:20,width:"100%",maxWidth:600,maxHeight:"85vh",overflowY:"auto"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+          <span style={{fontSize:14,fontWeight:700,color:"var(--gold)",fontFamily:"'Orbitron',monospace",letterSpacing:2}}>SETTINGS</span>
+          <button onClick={onClose} style={{background:"none",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:20}}>×</button>
+        </div>
+
+        {/* Voice Settings */}
+        <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".16em",marginBottom:10,fontFamily:"'Share Tech Mono',monospace"}}>VOICE SETTINGS</div>
+        <div style={{marginBottom:12}}>
+          <div style={{fontSize:10,color:"var(--text2)",marginBottom:5}}>Voice</div>
+          <select value={selectedVoice} onChange={e=>{setSelectedVoice(e.target.value);voice.setVoice(e.target.value);}} style={{width:"100%",background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text1)",padding:"9px 12px",fontSize:12}}>
+            {voices.filter(v=>v.lang.includes("en")).map(v=><option key={v.name} value={v.name}>{v.name}</option>)}
+          </select>
+        </div>
+        <div style={{marginBottom:12}}>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"var(--text2)",marginBottom:5}}>
+            <span>Speed</span><span style={{color:"var(--amber)",fontFamily:"'Share Tech Mono',monospace"}}>{rate.toFixed(2)}x</span>
+          </div>
+          <input type="range" min=".5" max="1.5" step=".05" value={rate} onChange={e=>{const v=parseFloat(e.target.value);setRate(v);voice.setRate(v);}} style={{width:"100%",accentColor:"var(--gold)"}}/>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:9,color:"var(--text3)"}}>
+            <span>Slow</span><span>Normal</span><span>Fast</span>
+          </div>
+        </div>
+        <div style={{marginBottom:12}}>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"var(--text2)",marginBottom:5}}>
+            <span>Pitch</span><span style={{color:"var(--amber)",fontFamily:"'Share Tech Mono',monospace"}}>{pitch.toFixed(2)}</span>
+          </div>
+          <input type="range" min=".5" max="1.2" step=".05" value={pitch} onChange={e=>{const v=parseFloat(e.target.value);setPitch(v);voice.setPitch(v);}} style={{width:"100%",accentColor:"var(--gold)"}}/>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:9,color:"var(--text3)"}}>
+            <span>Deep</span><span>Natural</span><span>High</span>
+          </div>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+          <div>
+            <div style={{fontSize:11,color:"var(--text1)",fontWeight:600}}>Auto-read responses</div>
+            <div style={{fontSize:9,color:"var(--text3)"}}>JARVIS speaks every reply automatically</div>
+          </div>
+          <div onClick={()=>{setAuto(p=>!p);voice.setAuto(!auto);}} style={{width:40,height:22,borderRadius:11,cursor:"pointer",background:auto?"var(--gold)":"var(--dark3)",border:`1px solid ${auto?"var(--gold)":"var(--border)"}`,position:"relative",transition:"all .3s",flexShrink:0}}>
+            <div style={{width:16,height:16,borderRadius:"50%",background:auto?"#000":"var(--text3)",position:"absolute",top:2,left:auto?20:2,transition:"left .3s"}}/>
+          </div>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+          <div>
+            <div style={{fontSize:11,color:"var(--text1)",fontWeight:600}}>Hey JARVIS wake word</div>
+            <div style={{fontSize:9,color:"var(--text3)"}}>Always listening for your voice</div>
+          </div>
+          <div onClick={()=>{const n=!wakeOn;setWakeOn(n);localStorage.setItem("jv2_wake",n);}} style={{width:40,height:22,borderRadius:11,cursor:"pointer",background:wakeOn?"var(--gold)":"var(--dark3)",border:`1px solid ${wakeOn?"var(--gold)":"var(--border)"}`,position:"relative",transition:"all .3s",flexShrink:0}}>
+            <div style={{width:16,height:16,borderRadius:"50%",background:wakeOn?"#000":"var(--text3)",position:"absolute",top:2,left:wakeOn?20:2,transition:"left .3s"}}/>
+          </div>
+        </div>
+        <button onClick={test} style={{width:"100%",padding:"10px",background:"rgba(245,166,35,.1)",border:"1px solid rgba(245,166,35,.2)",borderRadius:8,color:"var(--amber)",fontSize:12,fontWeight:600,marginBottom:14,cursor:"pointer"}}>🔊 Test Voice</button>
+
+        {/* API Key */}
+        <div style={{height:1,background:"var(--border)",marginBottom:14}}/>
+        <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".16em",marginBottom:10,fontFamily:"'Share Tech Mono',monospace"}}>API KEY</div>
+        <input type="password" defaultValue={apiKey} id="settings_key" placeholder="sk-ant-api03-..." style={{width:"100%",background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text1)",padding:"9px 12px",marginBottom:9,boxSizing:"border-box"}}/>
+        <button onClick={()=>{const k=document.getElementById("settings_key")?.value?.trim();if(k){db.set(SK.key,k);setApiKey(k);}onClose();}} style={{width:"100%",padding:"10px",background:"linear-gradient(135deg,var(--gold),#cc7700)",border:"none",borderRadius:8,color:"#000",fontSize:12,fontWeight:700,cursor:"pointer",marginBottom:8}}>Save & Close</button>
+        <button onClick={()=>{db.set(SK.key,"");setReady(false);setApiKey("");onClose();}} style={{width:"100%",padding:"10px",background:"rgba(255,50,50,.1)",border:"1px solid rgba(255,50,50,.2)",borderRadius:8,color:"var(--red)",fontSize:12,cursor:"pointer"}}>Sign Out</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Search Overlay ────────────────────────────
+function SearchOverlay({messages,onClose,onSend}){
+  const [q,setQ]=useState("");
+  const results=useMemo(()=>{
+    if(!q.trim()) return [];
+    const lq=q.toLowerCase();
+    return messages.filter(m=>(m.content||"").toLowerCase().includes(lq)).slice(-20);
+  },[q,messages]);
+  return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.92)",zIndex:150,display:"flex",flexDirection:"column"}}>
+      <div style={{padding:"env(safe-area-inset-top) 12px 0",paddingTop:`calc(env(safe-area-inset-top) + 12px)`}}>
+        <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:12}}>
+          <input autoFocus value={q} onChange={e=>setQ(e.target.value)} placeholder="Search conversations..." style={{flex:1,background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:10,color:"var(--text1)",padding:"11px 14px",fontSize:15}}/>
+          <button onClick={onClose} style={{background:"none",border:"none",color:"var(--text2)",fontSize:14,padding:"8px",cursor:"pointer"}}>Cancel</button>
+        </div>
+      </div>
+      <div className="scroll-area" style={{flex:1,overflowY:"auto",padding:"0 12px 20px"}}>
+        {q&&results.length===0&&<div style={{textAlign:"center",padding:"40px 0",color:"var(--text3)",fontFamily:"'Share Tech Mono',monospace",fontSize:11}}>No results for "{q}"</div>}
+        {results.map((m,i)=>{
+          const idx=(m.content||"").toLowerCase().indexOf(q.toLowerCase());
+          const preview=m.content.slice(Math.max(0,idx-40),idx+100);
+          return(
+            <div key={i} onClick={()=>{onSend(`Tell me more about: "${q}"`);onClose();}} style={{background:"var(--dark1)",border:"1px solid var(--border)",borderRadius:10,padding:"11px 13px",marginBottom:8,cursor:"pointer"}}>
+              <div style={{fontSize:9,color:"var(--amber)",marginBottom:4,fontFamily:"'Share Tech Mono',monospace"}}>{m.role.toUpperCase()}</div>
+              <div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6}}>"...{preview}..."</div>
+            </div>
+          );
+        })}
+        {!q&&(
+          <div style={{textAlign:"center",padding:"40px 0"}}>
+            <div style={{fontSize:32,marginBottom:10}}>🔍</div>
+            <div style={{fontSize:12,color:"var(--text2)"}}>Search everything JARVIS has said</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Arc Reactor ───────────────────────────────
+function ArcReactor({size=50,active=false,color="var(--gold)"}){
+  return(
+    <div style={{width:size,height:size,position:"relative",flexShrink:0}}>
+      <div style={{position:"absolute",inset:0,borderRadius:"50%",
+        border:`1px solid ${color}`,borderTopColor:"transparent",borderBottomColor:"transparent",
+        animation:"ringA 5s linear infinite",
+        boxShadow:active?`0 0 ${size*.4}px ${color}55`:"none",
+        opacity:active?.9:.5}}/>
+      <div style={{position:"absolute",inset:`${size*.12}px`,borderRadius:"50%",
+        border:`1px solid ${color}88`,borderLeftColor:"transparent",borderRightColor:"transparent",
+        animation:"ringB 3.5s linear infinite",opacity:.6}}/>
+      <div style={{position:"absolute",inset:`${size*.25}px`,borderRadius:"50%",
+        border:`1px solid rgba(255,140,0,.5)`,borderTopColor:"transparent",
+        animation:"ringA 2s linear infinite",opacity:.5}}/>
+      <div style={{position:"absolute",inset:`${size*.38}px`,borderRadius:"50%",
+        background:`radial-gradient(circle,#fff 0%,${color} 30%,transparent 70%)`,
+        animation:"breath 2.5s ease infinite",
+        boxShadow:`0 0 ${size*.25}px ${color},0 0 ${size*.5}px ${color}33`}}/>
+    </div>
+  );
+}
+
+// ── Waveform bars ─────────────────────────────
+function Waveform({active,color="var(--gold)"}){
+  return(
+    <div style={{display:"flex",alignItems:"center",gap:2,height:18}}>
+      {[0,1,2,3,4].map(i=>(
+        <div key={i} style={{
+          width:3,borderRadius:2,background:color,
+          animation:active?`waveform .6s ease ${i*.1}s infinite`:"none",
+          height:active?undefined:3,
+          transition:"height .3s",
+        }}/>
+      ))}
+    </div>
+  );
+}
+
+// ── Robot (login only) ────────────────────────
+function Robot({state="idle",size=.85}){
+  const [blink,setBlink]=useState(false);
+  const [ex,setEx]=useState(0);const [ey,setEy]=useState(0);
+  const [ant,setAnt]=useState(0);const [mh,setMh]=useState(4);
+  const [bouncing,setBouncing]=useState(false);const [waving,setWaving]=useState(false);
+  useEffect(()=>{const t=setInterval(()=>{setBlink(true);setTimeout(()=>setBlink(false),110);},2800+Math.random()*2000);return()=>clearInterval(t);},[]);
+  useEffect(()=>{const t=setInterval(()=>{if(state==="idle"){setEx((Math.random()-.5)*6);setEy((Math.random()-.5)*4);}else if(state==="thinking"){setEx(-5);setEy(-3);}else{setEx(0);setEy(0);}},1800);return()=>clearInterval(t);},[state]);
+  useEffect(()=>{const t=setInterval(()=>setAnt(a=>a===0?-10:0),1400);return()=>clearInterval(t);},[]);
+  useEffect(()=>{if(state!=="speaking"){setMh(4);return;}const t=setInterval(()=>setMh(h=>h===4?10:h===10?6:h===6?12:4),190);return()=>clearInterval(t);},[state]);
+  useEffect(()=>{if(state==="success"){setBouncing(true);setWaving(true);setTimeout(()=>setBouncing(false),600);setTimeout(()=>setWaving(false),1200);}},[state]);
+  const eye="var(--gold)";const acc="var(--amber)";const body="#0f0800";
+  const W=180*size,H=250*size;
+  return(
+    <div style={{filter:`drop-shadow(0 0 20px rgba(245,166,35,.3))`,animation:bouncing?"bounce .55s ease":undefined}}>
+      <svg width={W} height={H} viewBox="0 0 180 250">
+        <ellipse cx="90" cy="235" rx="55" ry="8" fill="rgba(245,166,35,.1)" style={{filter:"blur(6px)"}}/>
+        <g style={{transformOrigin:"90px 46px",transform:`rotate(${ant}deg)`,transition:"transform .9s ease"}}>
+          <line x1="90" y1="46" x2="90" y2="22" stroke={acc} strokeWidth="2" strokeLinecap="round"/>
+          <circle cx="90" cy="18" r="5" fill={eye} style={{filter:`drop-shadow(0 0 5px ${eye})`}}><animate attributeName="r" values="5;7;5" dur="1.6s" repeatCount="indefinite"/></circle>
+        </g>
+        <rect x="78" y="148" width="24" height="14" rx="4" fill={body} stroke={acc} strokeWidth="1" strokeOpacity=".4"/>
+        <rect x="46" y="46" width="88" height="106" rx="18" fill={body} stroke={acc} strokeWidth="1.5" strokeOpacity=".6"/>
+        {[-1,1].map(s=>(<g key={s}><rect x={s===-1?28:138} y="72" width="18" height="32" rx="6" fill={body} stroke={acc} strokeWidth="1" strokeOpacity=".5"/>{[0,1,2].map(i=><line key={i} x1={s===-1?33:143} y1={78+i*7} x2={s===-1?40:150} y2={78+i*7} stroke={acc} strokeWidth="1.5" strokeOpacity=".4"/>)}</g>))}
+        <rect x="58" y="74" width="64" height="50" rx="10" fill="#000" fillOpacity=".85" stroke={acc} strokeWidth=".8" strokeOpacity=".3"/>
+        {[{cx:78},{cx:102}].map((e,i)=>(<g key={i}>{!blink?(<><ellipse cx={e.cx+ex} cy={99+ey} rx="10" ry="10" fill={eye} fillOpacity=".1" style={{transition:"all .3s"}}/><ellipse cx={e.cx+ex} cy={99+ey} rx="6" ry="6" fill={eye} style={{filter:`drop-shadow(0 0 5px ${eye})`,transition:"all .3s"}}>{state==="speaking"&&<animate attributeName="ry" values="6;4;6;8;6" dur=".4s" repeatCount="indefinite"/>}</ellipse><circle cx={e.cx+ex+2.5} cy={99+ey-2.5} r="1.8" fill="white" fillOpacity=".8"/></>):(<line x1={e.cx-5} y1="99" x2={e.cx+5} y2="99" stroke={eye} strokeWidth="2" strokeLinecap="round"/>)}</g>))}
+        {state==="thinking"&&<rect x="60" y="76" width="60" height="2" rx="1" fill={eye} fillOpacity=".6"><animateTransform attributeName="transform" type="translate" values="0,0;0,44;0,0" dur="1.4s" repeatCount="indefinite"/></rect>}
+        <rect x="68" y="140" width="44" height="16" rx="5" fill="#000" fillOpacity=".5" stroke={acc} strokeWidth=".5" strokeOpacity=".3"/>
+        {state==="success"?<path d="M74 146 Q90 160 106 146" stroke={eye} strokeWidth="2.5" fill="none" strokeLinecap="round"/>:state==="error"?<path d="M74 156 Q90 144 106 156" stroke={eye} strokeWidth="2.5" fill="none" strokeLinecap="round"/>:<rect x="78" y={148} width="24" height={mh} rx="2.5" fill={eye} fillOpacity=".7" style={{transition:"height .15s"}}/>}
+        <rect x="38" y="162" width="104" height="74" rx="18" fill={body} stroke={acc} strokeWidth="1.5" strokeOpacity=".5"/>
+        <circle cx="90" cy="192" r="16" fill="#000" stroke={acc} strokeWidth="1" strokeOpacity=".4"/>
+        <circle cx="90" cy="192" r="7" fill={eye} fillOpacity=".3"><animate attributeName="r" values="7;9;7" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".3;.6;.3" dur="2s" repeatCount="indefinite"/></circle>
+        <circle cx="90" cy="192" r="3.5" fill={eye} style={{filter:`drop-shadow(0 0 4px ${eye})`}}/>
+        {[0,1,2,3].map(i=>(<circle key={i} cx={72+i*14} cy="216" r="3.5" fill={i===0?eye:acc} fillOpacity={i===0?.9:.2}>{i===0&&<animate attributeName="opacity" values=".9;.3;.9" dur="1.1s" repeatCount="indefinite"/>}</circle>))}
+        {[{x:8,w:true},{x:152,w:false}].map((arm,i)=>(<g key={i} style={{transformOrigin:`${arm.x+12}px 172px`,animation:arm.w&&waving?"waveArm .75s ease infinite":undefined}}><rect x={arm.x} y="168" width="22" height="42" rx="10" fill={body} stroke={acc} strokeWidth="1" strokeOpacity=".4"/><rect x={arm.x+2} y="210" width="18" height="28" rx="8" fill={body} stroke={acc} strokeWidth="1" strokeOpacity=".3"/></g>))}
+      </svg>
+    </div>
+  );
+}
+
+// ── Particles ─────────────────────────────────
+function Particles({active}){
+  const ref=useRef(null);
+  useEffect(()=>{
+    const c=ref.current;if(!c)return;
+    const ctx=c.getContext("2d");
+    const resize=()=>{c.width=c.offsetWidth;c.height=c.offsetHeight;};
+    resize();window.addEventListener("resize",resize);
+    const pts=Array.from({length:45},()=>({x:Math.random()*800,y:Math.random()*900,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.2+.3,a:Math.random()*.25+.05,hue:Math.random()>.7?35:25}));
+    let id;
+    const draw=()=>{
+      ctx.clearRect(0,0,c.width,c.height);
+      const sp=active?1.6:1;
+      pts.forEach((p,i)=>{
+        p.x+=p.vx*sp;p.y+=p.vy*sp;
+        if(p.x<0)p.x=c.width;if(p.x>c.width)p.x=0;
+        if(p.y<0)p.y=c.height;if(p.y>c.height)p.y=0;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=`hsla(${p.hue},100%,65%,${p.a})`;ctx.fill();
+        pts.slice(i+1).forEach(q=>{
+          const dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);
+          if(d<80){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`hsla(30,100%,55%,${.05*(1-d/80)})`;ctx.lineWidth=.5;ctx.stroke();}
+        });
+      });
+      id=requestAnimationFrame(draw);
+    };
+    draw();
+    return()=>{cancelAnimationFrame(id);window.removeEventListener("resize",resize);};
+  },[active]);
+  return <canvas ref={ref} style={{position:"fixed",inset:0,width:"100%",height:"100%",pointerEvents:"none",zIndex:0}}/>;
+}
+
+// ── Primitives ────────────────────────────────
+const Panel=({children,style={},onClick,corner=true})=>(
+  <div onClick={onClick} className={`im-panel${corner?" corner":""}`} style={{borderRadius:12,cursor:onClick?"pointer":"default",transition:"all .2s",...style}}>{children}</div>
+);
+
+const GoldBar=({value,max,color="var(--gold)",height=4})=>(
+  <div style={{height,background:"rgba(245,166,35,.08)",borderRadius:99,overflow:"hidden"}}>
+    <div style={{height:"100%",width:`${Math.min((value/max)*100,100)}%`,background:`linear-gradient(90deg,${color},${color}99)`,borderRadius:99,boxShadow:`0 0 6px ${color}55`,transition:"width 1.2s ease"}}/>
+  </div>
+);
+
+const Btn=({children,onClick,disabled,variant="primary",color,full,size="md",style={}})=>{
+  const c=color||(variant==="primary"?"var(--gold)":variant==="danger"?"var(--red)":variant==="ghost"?"var(--gold)":"var(--text2)");
+  return(
+    <button onClick={onClick} disabled={disabled} style={{
+      width:full?"100%":undefined,
+      padding:size==="sm"?"5px 12px":size==="lg"?"14px 22px":"10px 18px",
+      borderRadius:8,fontWeight:600,letterSpacing:".04em",
+      fontSize:size==="sm"?11:13,
+      cursor:disabled?"not-allowed":"pointer",
+      background:variant==="ghost"?`${c}14`:disabled?"var(--dark3)":`linear-gradient(135deg,${c},${c}bb)`,
+      border:`1px solid ${disabled?"var(--border)":variant==="ghost"?`${c}28`:"transparent"}`,
+      color:disabled?"var(--text3)":variant==="ghost"?c:"#000",
+      boxShadow:!disabled&&variant!=="ghost"?`0 4px 16px ${c}28`:"none",
+      transition:"all .2s",fontFamily:"'Inter',sans-serif",
+      ...style
+    }}>{children}</button>
+  );
+};
+
+const Tag=({children,color="var(--gold)"})=>(
+  <span style={{display:"inline-flex",alignItems:"center",padding:"2px 8px",borderRadius:99,background:`${color}14`,border:`1px solid ${color}28`,color,fontSize:9,fontFamily:"'Share Tech Mono',monospace",letterSpacing:".08em",whiteSpace:"nowrap"}}>{children}</span>
+);
+
+const Stat=({label,value,color="var(--gold)",size="md"})=>(
+  <div style={{display:"flex",flexDirection:"column",gap:2}}>
+    <div style={{fontSize:8,color:"var(--text3)",fontFamily:"'Share Tech Mono',monospace",letterSpacing:".14em",textTransform:"uppercase"}}>{label}</div>
+    <div style={{fontSize:size==="xl"?28:size==="lg"?20:size==="md"?16:12,fontWeight:700,color,fontFamily:"'Orbitron',monospace",lineHeight:1,textShadow:`0 0 10px ${color}44`}}>{value}</div>
+  </div>
+);
+
+// ── Chat Message ──────────────────────────────
+function Msg({msg, onReplay}){
+  const isUser=msg.role==="user";
+  const [ci,setCi]=useState(-1);
+  const [playing,setPlaying]=useState(false);
+  const parts=[];const re=/```(\w+)?\n([\s\S]*?)```/g;
+  let last=0,m;const content=msg.content||"";
+  while((m=re.exec(content))!==null){
+    if(m.index>last)parts.push({t:"text",v:content.slice(last,m.index)});
+    parts.push({t:"code",lang:m[1]||"code",v:m[2].trim()});
+    last=m.index+m[0].length;
+  }
+  if(last<content.length)parts.push({t:"text",v:content.slice(last)});
+
+  const replay=()=>{
+    if(playing){voice.stop();setPlaying(false);return;}
+    setPlaying(true);
+    voice.speak(msg.content,()=>setPlaying(true),()=>setPlaying(false));
+  };
+
+  return(
+    <div className="fade-up" style={{display:"flex",gap:8,marginBottom:14,justifyContent:isUser?"flex-end":"flex-start",alignItems:"flex-start"}}>
+      {!isUser&&(
+        <div style={{width:28,height:28,borderRadius:"50%",flexShrink:0,
+          background:"linear-gradient(135deg,var(--dark2),var(--dark3))",
+          border:"1px solid var(--border2)",
+          display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,
+          boxShadow:"0 0 10px rgba(245,166,35,.2)"}}>🦾</div>
+      )}
+      <div style={{maxWidth:"86%",display:"flex",flexDirection:"column",gap:4}}>
+        {msg.searches?.map((q,i)=>(
+          <div key={i} style={{background:"rgba(245,166,35,.06)",border:"1px solid rgba(245,166,35,.12)",borderRadius:8,padding:"5px 10px",display:"flex",gap:6,alignItems:"center"}}>
+            <span style={{fontSize:10}}>🔍</span>
+            <div>
+              <div style={{fontSize:8,color:"var(--amber)",letterSpacing:".1em",fontFamily:"'Share Tech Mono',monospace"}}>SEARCHING</div>
+              <div style={{fontSize:10,color:"var(--text2)",fontFamily:"'Share Tech Mono',monospace"}}>{q}</div>
+            </div>
+          </div>
+        ))}
+        <div style={{
+          background:isUser?"rgba(120,60,0,.3)":"var(--dark1)",
+          border:`1px solid ${isUser?"rgba(180,90,0,.3)":"var(--border)"}`,
+          borderRadius:isUser?"12px 3px 12px 12px":"3px 12px 12px 12px",
+          padding:"10px 13px",
+        }}>
+          {!isUser&&(
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:5}}>
+              <div style={{fontSize:8,color:"var(--amber)",letterSpacing:".16em",fontFamily:"'Share Tech Mono',monospace"}}>JARVIS</div>
+              <div style={{display:"flex",gap:6,alignItems:"center"}}>
+                <ExportBtn content={msg.content}/>
+                <button onClick={replay} style={{background:"none",border:"none",padding:0,cursor:"pointer",display:"flex",alignItems:"center",gap:4}}>
+                  {playing?<Waveform active color="var(--gold)"/>:<span style={{fontSize:12,opacity:.5}}>🔊</span>}
+                </button>
+              </div>
+            </div>
+          )}
+          {Array.isArray(msg._content)&&msg._content.filter(b=>b.type==="image").map((img,i)=>(
+            <img key={i} src={`data:${img.source.media_type};base64,${img.source.data}`} style={{maxWidth:"100%",borderRadius:8,marginBottom:8,display:"block"}}/>
+          ))}
+          {parts.map((p,i)=>p.t==="text"?(
+            <div key={i} style={{fontSize:13,lineHeight:1.85,color:"var(--text1)",fontFamily:"'Inter',sans-serif",whiteSpace:"pre-wrap",wordBreak:"break-word"}}>
+              {p.v}{msg.streaming&&i===parts.length-1&&<span style={{display:"inline-block",width:2,height:14,background:"var(--gold)",marginLeft:2,animation:"blink .7s step-end infinite",verticalAlign:"text-bottom"}}/>}
+            </div>
+          ):(
+            <div key={i} style={{background:"var(--dark)",border:"1px solid var(--border2)",borderRadius:8,overflow:"hidden",margin:"8px 0"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"5px 10px",background:"var(--dark2)",borderBottom:"1px solid var(--border)"}}>
+                <Tag color="var(--amber)">{p.lang.toUpperCase()}</Tag>
+                <div style={{display:"flex",gap:5}}>
+                  {["html","javascript","js"].includes(p.lang)&&(
+                    <Btn size="sm" variant="ghost" color="var(--green)"
+                      onClick={()=>{if(p.lang==="html"){const w=window.open("","_blank");w.document.write(p.v);w.document.close();}else{try{eval(p.v);}catch(e){alert(e.message);}}}}>▶ Run</Btn>
+                  )}
+                  <Btn size="sm" variant="ghost" onClick={()=>{navigator.clipboard?.writeText(p.v);setCi(i);setTimeout(()=>setCi(-1),2000);}}>
+                    {ci===i?"✓":"Copy"}
+                  </Btn>
+                </div>
+              </div>
+              <pre style={{margin:0,padding:"10px 12px",fontSize:11,color:"#cc8844",overflowX:"auto",lineHeight:1.7,fontFamily:"'Share Tech Mono',monospace",whiteSpace:"pre-wrap",wordBreak:"break-word",maxHeight:300}}>{p.v}</pre>
+            </div>
+          ))}
+        </div>
+        {msg.mems?.length>0&&(
+          <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
+            {msg.mems.map((_,i)=><Tag key={i} color="var(--amber)">📌 remembered</Tag>)}
+          </div>
+        )}
+      </div>
+      {isUser&&(
+        <div style={{width:28,height:28,borderRadius:"50%",flexShrink:0,background:"linear-gradient(135deg,#3a1800,#1a0800)",border:"1px solid var(--border2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,color:"var(--amber)"}}>T</div>
+      )}
+    </div>
+  );
+}
+
+// ── Login ─────────────────────────────────────
+function Login({onLogin}){
+  const [key,setKey]=useState("");const [busy,setBusy]=useState(false);const [done,setDone]=useState(false);const [err,setErr]=useState("");const [focused,setFocused]=useState(false);
+  const [rState,setRState]=useState("speaking");
+  const [typed,setTyped]=useState("");const [tIdx,setTIdx]=useState(0);const [del,setDel]=useState(false);
+  const LINES=["Market analysis · Always current","YouTube strategy · 6 channels","Computer Use · Any website","Build apps · Full codebases","Trading intel · Live data","60 hours of work · One command"];
+  // Permanent auth — skip login if backend is alive
+  useEffect(()=>{
+    fetch(`${BACKEND}/health`,{signal:AbortSignal.timeout(7000)})
+      .then(r=>{if(r.ok){setDone(true);setTimeout(()=>onLogin(""),600);}})
+      .catch(()=>{});
+  },[]);
+  useEffect(()=>{const t=setTimeout(()=>setRState("idle"),1800);return()=>clearTimeout(t);},[]);
+  useEffect(()=>{if(done)setRState("success");else if(err)setRState("error");else if(busy)setRState("thinking");else if(focused)setRState("listening");else setRState("idle");},[done,err,busy,focused]);
+  useEffect(()=>{
+    const target=LINES[tIdx];
+    if(!del&&typed.length<target.length){const t=setTimeout(()=>setTyped(target.slice(0,typed.length+1)),65);return()=>clearTimeout(t);}
+    if(!del&&typed.length===target.length){const t=setTimeout(()=>setDel(true),2200);return()=>clearTimeout(t);}
+    if(del&&typed.length>0){const t=setTimeout(()=>setTyped(typed.slice(0,-1)),35);return()=>clearTimeout(t);}
+    if(del&&typed.length===0){setDel(false);setTIdx(i=>(i+1)%LINES.length);}
+  },[typed,del,tIdx]);
+  const go=async()=>{
+    if(!key.trim())return;setBusy(true);setErr("");
+    try{
+      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:MODEL,max_tokens:10,messages:[{role:"user",content:"hi"}]})});
+      const d=await r.json();
+      if(d.error){setErr("Invalid key — check console.anthropic.com");setBusy(false);return;}
+      setDone(true);setTimeout(()=>{db.set(SK.key,key);onLogin(key);},700);
+    }catch{setErr("Connection error.");setBusy(false);}
+  };
+  return(
+    <div style={{background:"var(--dark)",minHeight:"100dvh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"20px 20px 40px",position:"relative",overflow:"hidden",fontFamily:"'Inter',sans-serif"}}>
+      <Particles active={focused||busy}/>
+      <div style={{position:"fixed",inset:0,pointerEvents:"none",zIndex:1,background:"repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.02) 2px,rgba(0,0,0,.02) 4px)"}}/>
+      <div style={{position:"fixed",top:"20%",left:"50%",transform:"translateX(-50%)",width:500,height:500,borderRadius:"50%",background:"radial-gradient(circle,rgba(245,166,35,.05) 0%,transparent 60%)",pointerEvents:"none",zIndex:0}}/>
+      <div style={{position:"relative",zIndex:2,width:"100%",maxWidth:420,display:"flex",flexDirection:"column",alignItems:"center"}}>
+        <div style={{animation:"float 4s ease-in-out infinite",marginBottom:-4}}>
+          <Robot state={rState}/>
+        </div>
+        <div style={{textAlign:"center",marginBottom:14}}>
+          <div style={{position:"relative",display:"inline-block"}}>
+            <div style={{fontSize:60,fontWeight:900,letterSpacing:12,color:"var(--gold)",fontFamily:"'Orbitron',monospace",textShadow:"0 0 40px rgba(245,166,35,.5),0 0 80px rgba(245,166,35,.2)",animation:"glow 3s ease infinite"}}>JARVIS</div>
+            <div style={{position:"absolute",inset:0,fontSize:60,fontWeight:900,letterSpacing:12,color:"var(--orange)",fontFamily:"'Orbitron',monospace",opacity:.08,animation:"glitch1 5s ease infinite",clipPath:"inset(20% 0 55% 0)",left:2}}>JARVIS</div>
+            <div style={{position:"absolute",inset:0,fontSize:60,fontWeight:900,letterSpacing:12,color:"var(--red)",fontFamily:"'Orbitron',monospace",opacity:.06,animation:"glitch2 5s ease infinite",clipPath:"inset(55% 0 15% 0)",left:-2}}>JARVIS</div>
+          </div>
+          <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".28em",marginTop:2,fontFamily:"'Share Tech Mono',monospace"}}>PERSONAL SUPERINTELLIGENCE</div>
+          <div style={{fontSize:11,color:"var(--text2)",fontFamily:"'Share Tech Mono',monospace",height:18,marginTop:8,letterSpacing:".04em"}}>{typed}<span style={{animation:"blink 1s step-end infinite",color:"var(--gold)"}}>█</span></div>
+        </div>
+        <div className="im-panel corner" style={{width:"100%",borderRadius:16,padding:20,border:`1px solid ${focused?"rgba(245,166,35,.3)":err?"rgba(255,50,50,.3)":"var(--border)"}`,boxShadow:focused?"0 0 30px rgba(245,166,35,.08)":"none",transition:"all .4s"}}>
+          {done?(
+            <div style={{textAlign:"center",padding:"20px 0"}}>
+              <ArcReactor size={60} active/>
+              <div style={{marginTop:14,fontSize:14,color:"var(--gold)",letterSpacing:4,fontFamily:"'Orbitron',monospace"}}>ONLINE</div>
+            </div>
+          ):(
+            <>
+              <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".18em",marginBottom:8,fontFamily:"'Share Tech Mono',monospace"}}>ANTHROPIC API KEY</div>
+              <div style={{fontSize:10,color:"var(--text2)",marginBottom:12,lineHeight:1.8}}>Get yours at <span style={{color:"var(--amber)"}}>console.anthropic.com</span> → API Keys</div>
+              <input type="password" value={key} onChange={e=>{setKey(e.target.value);setErr("");}} onKeyDown={e=>e.key==="Enter"&&go()} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} placeholder="sk-ant-api03-..." style={{width:"100%",background:"var(--dark2)",borderRadius:10,color:"var(--text1)",padding:"12px 14px",border:`1px solid ${focused?"rgba(245,166,35,.4)":err?"rgba(255,50,50,.3)":"var(--border2)"}`,boxSizing:"border-box",marginBottom:err?8:12,transition:"all .3s"}}/>
+              {err&&<div style={{fontSize:10,color:"var(--red)",marginBottom:10,fontFamily:"'Share Tech Mono',monospace"}}>⚠ {err}</div>}
+              <button onClick={go} disabled={busy||!key.trim()} style={{width:"100%",padding:"13px",borderRadius:10,border:"none",background:busy||!key.trim()?"var(--dark3)":"linear-gradient(135deg,var(--gold),#cc7700)",color:busy||!key.trim()?"var(--text3)":"#000",fontSize:13,fontWeight:700,cursor:busy||!key.trim()?"not-allowed":"pointer",transition:"all .3s",position:"relative",overflow:"hidden",boxShadow:!busy&&key.trim()?"0 0 24px rgba(245,166,35,.25)":"none",fontFamily:"'Orbitron',monospace",letterSpacing:2}}>
+                {!busy&&key.trim()&&<div style={{position:"absolute",inset:0,background:"linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent)",backgroundSize:"200% 100%",animation:"shimmer 2s ease infinite"}}/>}
+                <span style={{position:"relative"}}>{busy?<span style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8}}><span style={{width:12,height:12,borderRadius:"50%",border:"2px solid #000",borderTopColor:"transparent",display:"inline-block",animation:"spin .8s linear infinite"}}/>AUTHENTICATING</span>:"INITIALISE"}</span>
+              </button>
+              <div style={{fontSize:9,color:"var(--text3)",marginTop:10,textAlign:"center",fontFamily:"'Share Tech Mono',monospace"}}>🔒 Stored locally · Never shared</div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Overnight Timer ───────────────────────────
+function OvernightTimer({start,checks}){
+  const [e,setE]=useState("00:00:00");
+  useEffect(()=>{const t=setInterval(()=>{const d=Date.now()-new Date(start).getTime();const h=Math.floor(d/3600000),mn=Math.floor((d%3600000)/60000),s=Math.floor((d%60000)/1000);setE(`${String(h).padStart(2,"0")}:${String(mn).padStart(2,"0")}:${String(s).padStart(2,"0")}`);},1000);return()=>clearInterval(t);},[start]);
+  return(
+    <div style={{textAlign:"center",marginTop:10}}>
+      <div style={{fontSize:28,fontWeight:700,color:"var(--amber)",fontFamily:"'Orbitron',monospace",letterSpacing:4,textShadow:"0 0 20px rgba(245,166,35,.5)"}}>{e}</div>
+      <div style={{fontSize:9,color:"var(--text3)",marginTop:3,fontFamily:"'Share Tech Mono',monospace"}}>{checks} autonomous checks complete</div>
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════
+//  MAIN APP
+// ════════════════════════════════════════════════
+function JarvisIronMan(){
+  const [apiKey,setApiKey]=useState(()=>db.get(SK.key)||"");
+  const [ready,setReady]=useState(()=>!!db.get(SK.key));
+  // Permanent auth — auto-login if backend responds
+  useEffect(()=>{
+    if(ready) return;
+    fetch(`${BACKEND}/health`,{signal:AbortSignal.timeout(8000)})
+      .then(r=>{if(r.ok){setApiKey("");setReady(true);}})
+      .catch(()=>{});
+  },[]);
+  const [section,setSection]=useState("command");
+  const [messages,setMessages]=useState([]);
+  const [input,setInput]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [speaking,setSpeaking]=useState(false);
+  const [facts,setFacts]=useState(()=>db.getJ(SK.facts)||[]);
+  const [sessions,setSessions]=useState(()=>db.getJ(SK.sessions)||[]);
+  const [goals,setGoals]=useState(()=>db.getJ(SK.goals)||[]);
+  const [empire,setEmpire]=useState(()=>db.getJ(SK.empire)||{revenue:0,target:10000});
+  const [businesses,setBusinesses]=useState(()=>db.getJ(SK.businesses)||[]);
+  const [overnight,setOvernight]=useState(false);const [oStart,setOStart]=useState(null);const [checks,setChecks]=useState(0);
+  const [listening,setListening]=useState(false);
+  const [callMode,setCallMode]=useState(false);
+  const [time,setTime]=useState(new Date());
+  const [images,setImages]=useState([]);
+  // New features
+  const [showSettings,setShowSettings]=useState(false);
+  const [showSearch,setShowSearch]=useState(false);
+  const [wakeActive,setWakeActive]=useState(localStorage.getItem("jv2_wake")==="true");
+  const [wakeHeard,setWakeHeard]=useState(false);
+  const [ambientMode,setAmbientMode]=useState(false);
+  const wakeEngine=useRef(null);
+  const [backendToken,setBackendToken]=useState(()=>db.get(SK.btoken)||"");
+  const [backendUser,setBackendUser]=useState(()=>db.get(SK.buser)||"");
+  const [tasks,setTasks]=useState(()=>db.getJ(SK.tasks)||[]);
+  const [newTask,setNewTask]=useState({title:"",description:"",url:"",type:"general",credentials:{username:"",password:""}});
+  const [taskBusy,setTaskBusy]=useState(false);
+  const [showGoalForm,setShowGoalForm]=useState(false);
+  const [newGoal,setNewGoal]=useState({name:"",target:10000,current:0,date:"",rate:100});
+  const [editEmpire,setEditEmpire]=useState(false);
+  const [rules,setRules]=useState(()=>db.getJ("jv2_rules")||[{id:1,label:"Max daily drawdown",value:3,unit:"%",active:true,type:"risk"},{id:2,label:"Alert on loss streak",value:3,unit:"L",active:true,type:"alert"},{id:3,label:"Max concurrent trades",value:4,unit:"",active:true,type:"risk"}]);
+  const chatEnd=useRef(null);const recog=useRef(null);const oTimer=useRef(null);const callRecog=useRef(null);
+
+  useEffect(()=>{const t=setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(t);},[]);
+  useEffect(()=>{chatEnd.current?.scrollIntoView({behavior:"smooth"});},[messages,loading]);
+
+  // Voice recognition setup
+  useEffect(()=>{
+    if(typeof window!=="undefined"&&"webkitSpeechRecognition" in window){
+      const r=new window.webkitSpeechRecognition();
+      r.continuous=false;r.interimResults=false;r.lang="en-GB";
+      r.onresult=e=>{setInput(e.results[0][0].transcript);setListening(false);};
+      r.onend=()=>setListening(false);
+      recog.current=r;
+    }
+  },[]);
+
+  // Call mode — continuous conversation
+  useEffect(()=>{
+    if(!callMode) return;
+    if(!("webkitSpeechRecognition" in window)){setCallMode(false);return;}
+    const r=new window.webkitSpeechRecognition();
+    r.continuous=false;r.interimResults=false;r.lang="en-GB";
+    r.onresult=e=>{
+      const transcript=e.results[0][0].transcript;
+      if(transcript.toLowerCase().includes("jarvis end call")||transcript.toLowerCase().includes("end call")){setCallMode(false);return;}
+      setMessages(p=>[...p,{role:"user",content:transcript}]);
+      callAIChat(transcript,null,true);
+    };
+    r.onend=()=>{if(callMode&&!loading&&!speaking)r.start();};
+    r.onerror=()=>{if(callMode)setTimeout(()=>r.start(),1000);};
+    r.start();
+    callRecog.current=r;
+    return()=>{r.stop();};
+  },[callMode]);
+
+  // Greeting
+  useEffect(()=>{
+    if(!ready)return;
+    const f=db.getJ(SK.facts)||[];
+    setTimeout(()=>setMessages([{role:"assistant",content:f.length>0?`Systems online. ${f.length} memories loaded. Empire at £${empire.revenue.toLocaleString()}/mo.\n\nWhat are we building today?`:`JARVIS online.\n\nAll systems nominal. What do you need?`}]),400);
+  },[ready]);
+
+  const buildCtx=useCallback(()=>{
+    return `${buildBank(facts,sessions)}\n\nEMPIRE: Revenue £${empire.revenue}/mo | Target £${empire.target}/mo\nGOALS: ${goals.map(g=>`${g.name} £${g.current}/£${g.target}`).join(", ")||"None set"}\nBUSINESSES: ${businesses.map(b=>`${b.name}(${b.stage})`).join(", ")||"None"}\nTASKS RUNNING: ${tasks.filter(t=>t.status==="running").length}`;
+  },[facts,sessions,empire,goals,businesses,tasks]);
+
+  const callAIChat=useCallback(async(msgText,contentOverride=null,isAuto=false)=>{
+    setLoading(true);
+    const userContent=contentOverride||msgText;
+    const hist=[...messages.slice(-6).map(m=>({role:m.role,content:m._content||m.content})),{role:"user",content:userContent}];
+    const system=BRAIN+"\n\nCONTEXT:\n"+buildCtx();
+    // Add streaming placeholder message
+    const placeholderIdx=Date.now();
+    if(!isAuto) setMessages(p=>[...p,{role:"assistant",content:"",id:placeholderIdx,streaming:true,searches:[]}]);
+    try{
+      let fullText="";let searches=[];
+      await callAIStream(hist,system,apiKey,
+        (chunk)=>{
+          fullText+=chunk;
+          if(!isAuto) setMessages(p=>p.map(m=>m.id===placeholderIdx?{...m,content:fullText}:m));
+        },
+        (srch)=>{ searches=srch; }
+      );
+      const mems=extractMems(fullText);
+      if(mems.length){const nf=mems.map(f=>({fact:f,date:new Date().toISOString()}));const uf=[...facts,...nf];db.setJ(SK.facts,uf);setFacts(uf);}
+      const clean=fullText.replace(/\[MEMORY:[^\]]*\]/g,"").trim();
+      if(!isAuto) setMessages(p=>p.map(m=>m.id===placeholderIdx?{...m,content:clean,mems,searches,streaming:false}:m));
+      // Auto-speak if enabled
+      if(!isAuto&&voice.autoPlay){
+        setSpeaking(true);
+        voice.speak(clean,()=>setSpeaking(true),()=>setSpeaking(false));
+      }
+      const all=[...messages,{role:"user",content:msgText||"[media]"},{role:"assistant",content:clean}];
+      if(all.length%4===0){const sum=all.filter(m=>m.role==="user").map(m=>typeof m.content==="string"?m.content:"[media]").join(" | ").slice(0,200);const us=[...sessions,{date:new Date().toISOString(),summary:sum}];db.setJ(SK.sessions,us.slice(-60));setSessions(us);}
+    }catch(e){
+      if(!isAuto) setMessages(p=>p.map(m=>m.id===placeholderIdx?{...m,content:`Error: ${e.message}`,streaming:false}:m));
+    }
+    setLoading(false);
+  },[apiKey,messages,facts,sessions,buildCtx]);
+
+  // Wake word
+  useEffect(()=>{
+    if(!ready) return;
+    if(wakeActive){
+      wakeEngine.current=new WakeWordEngine((heard)=>{
+        setWakeHeard(true);
+        setTimeout(()=>setWakeHeard(false),2000);
+        // Start listening for command
+        if(recog.current){recog.current.start();setListening(true);}
+      });
+      wakeEngine.current.start();
+    } else {
+      wakeEngine.current?.stop();
+    }
+    return()=>wakeEngine.current?.stop();
+  },[wakeActive,ready]);
+
+  // Ambient mode — auto-dim after 2 mins of overnight
+  useEffect(()=>{
+    if(overnight){const t=setTimeout(()=>setAmbientMode(true),120000);return()=>{clearTimeout(t);setAmbientMode(false);};}
+    setAmbientMode(false);
+  },[overnight]);
+
+  const send=(override)=>{
+    const msg=(override||input).trim();
+    if((!msg&&images.length===0)||loading)return;
+    setInput("");
+    let content;
+    if(images.length>0){
+      content=[];
+      images.forEach(img=>{content.push({type:"image",source:{type:"base64",media_type:img.mediaType,data:img.b64}});});
+      if(msg)content.push({type:"text",text:msg});
+      setImages([]);
+    }else{content=msg;}
+    setMessages(p=>[...p,{role:"user",content:typeof content==="string"?content:msg||"[Image]",_content:content}]);
+    callAIChat(null,content);
+  };
+
+  const addImage=useCallback((file)=>{const r=new FileReader();r.onload=e=>{const b64=e.target.result.split(",")[1];setImages(p=>[...p,{b64,mediaType:file.type||"image/jpeg"}]);};r.readAsDataURL(file);},[]);
+  const handlePaste=useCallback((e)=>{const items=e.clipboardData?.items;if(!items)return;for(const item of items){if(item.type.startsWith("image")){e.preventDefault();addImage(item.getAsFile());}}},[addImage]);
+  const handleDrop=useCallback((e)=>{e.preventDefault();Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith("image")).forEach(addImage);},[addImage]);
+
+  // Overnight
+  useEffect(()=>{
+    if(!overnight){clearInterval(oTimer.current);return;}
+    setOStart(new Date().toISOString());setChecks(0);
+    callAIChat("Overnight check #1. Search GBP/USD and EUR/USD overnight moves. Empire status. Flag anything urgent.",null,true);
+    oTimer.current=setInterval(()=>{setChecks(p=>p+1);callAIChat("Overnight check. Search significant market moves or news. Brief bullets only.",null,true);},30*60*1000);
+    return()=>clearInterval(oTimer.current);
+  },[overnight]);
+
+  const totalRev=empire.revenue||0;
+
+  const TABS=[
+    {id:"command", icon:"🦾", label:"Command"},
+    {id:"intel",   icon:"📡", label:"Intel"},
+    {id:"tasks",   icon:"⚡", label:"Tasks"},
+    {id:"build",   icon:"🔨", label:"Build"},
+    {id:"empire",  icon:"👑", label:"Empire"},
+    {id:"memory",  icon:"🧠", label:"Memory"},
+  ];
+  const TAB_IDS=TABS.map(t=>t.id);
+  const swipeLeft=useCallback(()=>{const i=TAB_IDS.indexOf(section);if(i<TAB_IDS.length-1)setSection(TAB_IDS[i+1]);},[section]);
+  const swipeRight=useCallback(()=>{const i=TAB_IDS.indexOf(section);if(i>0)setSection(TAB_IDS[i-1]);},[section]);
+  const swipeRef=useSwipe(swipeLeft,swipeRight);
+
+  if(!ready)return <Login onLogin={k=>{setApiKey(k);setReady(true);}}/>;
+
+  // ── CALL MODE OVERLAY ────────────────────────
+  if(callMode){
+    return(
+      <div style={{background:"var(--dark)",height:"100dvh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",position:"relative",overflow:"hidden"}}>
+        <Particles active/>
+        <div style={{position:"relative",zIndex:2,textAlign:"center"}}>
+          <div style={{marginBottom:20}}>
+            <ArcReactor size={80} active color={listening?"var(--green)":speaking?"var(--amber)":"var(--gold)"}/>
+          </div>
+          <div style={{fontSize:24,fontWeight:900,color:"var(--gold)",fontFamily:"'Orbitron',monospace",letterSpacing:4,marginBottom:8}}>JARVIS</div>
+          <div style={{fontSize:11,color:"var(--text2)",fontFamily:"'Share Tech Mono',monospace",letterSpacing:".1em",marginBottom:6}}>
+            {listening?"LISTENING...":loading?"THINKING...":speaking?"SPEAKING...":"READY"}
+          </div>
+          {speaking&&<div style={{display:"flex",justifyContent:"center",marginBottom:20}}><Waveform active color="var(--gold)"/></div>}
+          <div style={{fontSize:10,color:"var(--text3)",fontFamily:"'Share Tech Mono',monospace",marginBottom:30}}>Say "JARVIS end call" to hang up</div>
+          {messages.length>0&&(
+            <div style={{background:"var(--dark1)",border:"1px solid var(--border)",borderRadius:12,padding:"12px 16px",maxWidth:320,marginBottom:20}}>
+              <div style={{fontSize:12,color:"var(--text1)",lineHeight:1.7}}>{messages[messages.length-1].content.slice(0,200)}{messages[messages.length-1].content.length>200?"...":""}</div>
+            </div>
+          )}
+          <button onClick={()=>{setCallMode(false);voice.stop();}} style={{background:"var(--red)",border:"none",borderRadius:"50%",width:60,height:60,fontSize:22,cursor:"pointer",boxShadow:"0 0 20px rgba(255,50,50,.4)",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto"}}>📵</button>
+        </div>
+      </div>
+    );
+  }
+
+  return(
+    <div ref={swipeRef} style={{background:ambientMode?"#020100":"var(--dark)",color:"var(--text1)",height:"100dvh",display:"flex",flexDirection:"column",overflow:"hidden",maxWidth:600,margin:"0 auto",fontFamily:"'Inter',sans-serif",transition:"background 2s ease"}}>
+      {/* Settings overlay */}
+      {showSettings&&<Settings onClose={()=>setShowSettings(false)} apiKey={apiKey} setApiKey={setApiKey} setReady={setReady}/>}
+      {/* Search overlay */}
+      {showSearch&&<SearchOverlay messages={messages} onClose={()=>setShowSearch(false)} onSend={send}/>}
+      {/* Wake word heard indicator */}
+      {wakeHeard&&(
+        <div className="fade-in" style={{position:"fixed",top:70,left:"50%",transform:"translateX(-50%)",background:"rgba(245,166,35,.95)",color:"#000",padding:"8px 18px",borderRadius:99,fontSize:12,fontWeight:700,zIndex:300,fontFamily:"'Orbitron',monospace",letterSpacing:2,boxShadow:"0 0 20px rgba(245,166,35,.5)"}}>
+          HEY JARVIS 👂
+        </div>
+      )}
+      {/* Wake word status dot */}
+      {wakeActive&&!wakeHeard&&(
+        <div style={{position:"fixed",bottom:80,right:14,width:8,height:8,borderRadius:"50%",background:"var(--amber)",boxShadow:"0 0 8px var(--amber)",zIndex:50,animation:"glow 2s ease infinite"}} title="Wake word active"/>
+      )}
+
+      {/* ── HEADER ─────────────────────────── */}
+      <div style={{background:"linear-gradient(180deg,var(--dark) 0%,rgba(10,5,0,.97) 100%)",borderBottom:"1px solid var(--border)",padding:"0 14px",height:54,display:"flex",alignItems:"center",justifyContent:"space-between",flexShrink:0,position:"relative",zIndex:20,boxShadow:"0 1px 0 rgba(245,166,35,.2),0 4px 20px rgba(0,0,0,.6)"}}>
+        {/* Accent line */}
+        <div style={{position:"absolute",bottom:0,left:0,right:0,height:1,background:"linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent)",opacity:.35,animation:"hudIn 1s ease .3s both"}}/>
+        {/* Corner ticks */}
+        <div style={{position:"absolute",top:7,left:7,width:8,height:8,borderTop:"1px solid rgba(245,166,35,.4)",borderLeft:"1px solid rgba(245,166,35,.4)"}}/>
+        <div style={{position:"absolute",top:7,right:7,width:8,height:8,borderTop:"1px solid rgba(245,166,35,.4)",borderRight:"1px solid rgba(245,166,35,.4)"}}/>
+
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <ArcReactor size={34} active={overnight||loading||speaking} color={speaking?"var(--amber)":overnight?"var(--orange)":"var(--gold)"}/>
+          <div>
+            <div style={{display:"flex",alignItems:"center",gap:6}}>
+              <span style={{fontSize:17,fontWeight:900,color:"var(--gold)",letterSpacing:5,fontFamily:"'Orbitron',monospace",textShadow:"0 0 18px rgba(245,166,35,.4)"}}>JARVIS</span>
+              <span style={{fontSize:7,color:"var(--text3)",letterSpacing:2,background:"var(--dark2)",padding:"2px 5px",borderRadius:3,fontFamily:"'Share Tech Mono',monospace",border:"1px solid var(--border)"}}>IRON MAN</span>
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:5,marginTop:1}}>
+              <div style={{width:5,height:5,borderRadius:"50%",background:loading?"var(--amber)":overnight?"var(--orange)":speaking?"var(--green)":"var(--green)",boxShadow:`0 0 6px ${loading?"var(--amber)":overnight?"var(--orange)":"var(--green)"}`,animation:loading||overnight?"glow 1.5s ease infinite":undefined}}/>
+              <span style={{fontSize:8,color:"var(--text3)",letterSpacing:2,fontFamily:"'Share Tech Mono',monospace"}}>{loading?"THINKING":overnight?"OVERNIGHT":speaking?"SPEAKING":"ONLINE"}</span>
+              {speaking&&<Waveform active color="var(--amber)"/>}
+            </div>
+          </div>
+        </div>
+
+        <div style={{display:"flex",gap:6,alignItems:"center"}}>
+          {/* Call button */}
+          <button onClick={()=>{voice.stop();setSpeaking(false);setCallMode(true);}} style={{width:32,height:32,borderRadius:"50%",background:"linear-gradient(135deg,var(--dark2),var(--dark3))",border:"1px solid var(--border2)",color:"var(--amber)",fontSize:14,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 0 10px rgba(245,166,35,.15)"}}>📞</button>
+          {/* Search */}
+          <button onClick={()=>setShowSearch(true)} style={{width:30,height:30,background:"var(--dark2)",border:"1px solid var(--border)",color:"var(--text2)",borderRadius:8,fontSize:13,display:"flex",alignItems:"center",justifyContent:"center"}}>🔍</button>
+          <div style={{textAlign:"right"}}>
+            <div style={{fontSize:14,fontWeight:700,color:"var(--gold)",fontFamily:"'Orbitron',monospace",textShadow:"0 0 12px rgba(245,166,35,.3)"}}>£{totalRev.toLocaleString()}</div>
+            <div style={{fontSize:8,color:"var(--text3)",fontFamily:"'Share Tech Mono',monospace"}}>{time.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>
+          </div>
+          {/* Settings panel */}
+          <button onClick={()=>setShowSettings(true)} style={{width:30,height:30,background:"var(--dark2)",border:"1px solid var(--border)",color:"var(--text2)",borderRadius:8,fontSize:13,display:"flex",alignItems:"center",justifyContent:"center"}}>⚙</button>
+        </div>
+      </div>
+
+      {/* ── TAB NAV ────────────────────────── */}
+      <div style={{background:"var(--dark)",borderBottom:"1px solid var(--border)",display:"flex",flexShrink:0,overflowX:"auto"}}>
+        {TABS.map(t=>{
+          const active=section===t.id;
+          return(
+            <button key={t.id} onClick={()=>setSection(t.id)} style={{flex:1,minWidth:46,padding:"9px 3px 7px",background:active?"rgba(245,166,35,.06)":"none",border:"none",borderBottom:`2px solid ${active?"var(--gold)":"transparent"}`,color:active?"var(--gold)":"var(--text3)",display:"flex",flexDirection:"column",alignItems:"center",gap:2,transition:"all .2s",position:"relative"}}>
+              {active&&<div style={{position:"absolute",top:0,left:"15%",right:"15%",height:1,background:"var(--gold)",boxShadow:"0 0 5px var(--gold)",borderRadius:99}}/>}
+              <span style={{fontSize:14,lineHeight:1}}>{t.icon}</span>
+              <span style={{fontSize:8,fontWeight:600,letterSpacing:".04em",fontFamily:"'Share Tech Mono',monospace"}}>{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── CONTENT ────────────────────────── */}
+      <div style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}}>
+
+        {/* ══ COMMAND (main chat) ════════════ */}
+        {section==="command"&&(
+          <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+            <div className="scroll-area" style={{flex:1,overflowY:"auto",padding:"10px 12px 0"}}>
+              {/* Quick prompts */}
+              <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:10}}>
+                {[
+                  {l:"🌅 Morning brief",     q:"Good morning. Search overnight GBP/USD moves. Give me my empire status and 3 priorities today."},
+                  {l:"📈 Market intel",       q:"Search current GBP/USD and EUR/USD conditions. What's the trading opportunity right now?"},
+                  {l:"🎬 YouTube strategy",   q:"Search what's trending on YouTube Shorts right now for finance and trading. Give me 5 video ideas with hooks."},
+                  {l:"💰 Find clients",        q:"Search for small businesses that need AI automation. Give me 10 specific targets with contact approach."},
+                  {l:"🔨 Build something",     q:"What's the fastest thing I can build and sell this week using my skills?"},
+                  {l:"🎯 Goal check",          q:"Review my goals and empire. Am I on track for £10k/month? What's the single most important action today?"},
+                ].map(({l,q})=>(
+                  <button key={l} onClick={()=>send(q)} style={{background:"var(--dark2)",border:"1px solid var(--border)",borderRadius:99,color:"var(--text2)",fontSize:10,padding:"5px 10px",fontFamily:"'Inter',sans-serif",fontWeight:500,whiteSpace:"nowrap",letterSpacing:".01em"}}>{l}</button>
+                ))}
+              </div>
+              {messages.map((m,i)=><Msg key={i} msg={m}/>)}
+              {/* Quick replies after last JARVIS message */}
+              {messages.length>0&&messages[messages.length-1].role==="assistant"&&!loading&&(
+                <QuickReplies message={messages[messages.length-1]} onSend={send}/>
+              )}
+              {loading&&(
+                <div style={{display:"flex",gap:8,marginBottom:12}}>
+                  <div style={{width:28,height:28,borderRadius:"50%",flexShrink:0,background:"var(--dark2)",border:"1px solid var(--border2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13}}>🦾</div>
+                  <div style={{background:"var(--dark1)",border:"1px solid var(--border)",borderRadius:"3px 12px 12px 12px",padding:"12px 16px",display:"flex",gap:4}}>
+                    {[0,1,2].map(i=><div key={i} style={{width:6,height:6,borderRadius:"50%",background:"var(--gold)",animation:"pulse 1.2s ease infinite",animationDelay:`${i*.2}s`}}/>)}
+                  </div>
+                </div>
+              )}
+              <div ref={chatEnd}/>
+            </div>
+
+            {/* Input */}
+            <div style={{padding:"8px 12px 14px"}} onDrop={handleDrop} onDragOver={e=>e.preventDefault()}>
+              {images.length>0&&(
+                <div style={{display:"flex",gap:5,marginBottom:7,flexWrap:"wrap"}}>
+                  {images.map((img,i)=>(
+                    <div key={i} style={{position:"relative",width:46,height:46}}>
+                      <img src={`data:${img.mediaType};base64,${img.b64}`} style={{width:46,height:46,borderRadius:7,objectFit:"cover",border:"1px solid var(--border2)"}}/>
+                      <button onClick={()=>setImages(p=>p.filter((_,j)=>j!==i))} style={{position:"absolute",top:-5,right:-5,width:16,height:16,borderRadius:"50%",border:"none",background:"var(--red)",color:"#fff",cursor:"pointer",fontSize:10,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900}}>×</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div style={{display:"flex",gap:6,alignItems:"flex-end",background:"var(--dark1)",border:`1px solid ${loading?"rgba(245,166,35,.3)":images.length>0?"rgba(245,166,35,.2)":"var(--border)"}`,borderRadius:14,padding:"7px 7px 7px 12px",transition:"border-color .3s",boxShadow:loading?"0 0 14px rgba(245,166,35,.08)":"none"}}>
+                <label style={{width:32,height:32,borderRadius:8,flexShrink:0,border:"1px solid var(--border2)",background:"var(--dark2)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13}}>
+                  📎<input type="file" accept="image/*" multiple style={{display:"none"}} onChange={e=>Array.from(e.target.files).forEach(addImage)}/>
+                </label>
+                {/* Camera capture */}
+                <label style={{width:32,height:32,borderRadius:8,flexShrink:0,border:"1px solid var(--border2)",background:"var(--dark2)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13}}>
+                  📷<input type="file" accept="image/*" capture="environment" style={{display:"none"}} onChange={e=>e.target.files[0]&&addImage(e.target.files[0])}/>
+                </label>
+                <textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}} onPaste={handlePaste} placeholder={images.length>0?"Add message or just send image...":"Command JARVIS... or paste an image"} rows={1} style={{flex:1,background:"none",border:"none",outline:"none",color:"var(--text1)",fontSize:14,resize:"none",lineHeight:1.6,padding:"4px 0",maxHeight:100}}/>
+                <button onClick={()=>{voice.stop();setSpeaking(false);setCallMode(true);}} style={{width:32,height:32,borderRadius:8,flexShrink:0,border:"1px solid rgba(245,166,35,.2)",background:"rgba(245,166,35,.08)",cursor:"pointer",fontSize:13,display:"flex",alignItems:"center",justifyContent:"center"}}>📞</button>
+                <button onClick={()=>{if(recog.current){if(listening){recog.current.stop();setListening(false);}else{recog.current.start();setListening(true);}}}} style={{width:32,height:32,borderRadius:8,flexShrink:0,border:`1px solid ${listening?"var(--green)":"var(--border2)"}`,background:listening?"rgba(68,255,136,.15)":"var(--dark2)",cursor:"pointer",fontSize:13,display:"flex",alignItems:"center",justifyContent:"center",transition:"all .3s"}}>🎙</button>
+                <button onClick={()=>send()} disabled={loading||((!input.trim())&&images.length===0)} style={{width:32,height:32,borderRadius:8,flexShrink:0,border:"none",background:loading||((!input.trim())&&images.length===0)?"var(--dark3)":"linear-gradient(135deg,var(--gold),#cc7700)",color:"#000",cursor:loading||((!input.trim())&&images.length===0)?"not-allowed":"pointer",fontSize:16,fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center",transition:"all .3s",boxShadow:(!loading&&(input.trim()||images.length>0))?"0 0 12px rgba(245,166,35,.4)":"none"}}>↑</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ INTEL ════════════════════════ */}
+        {section==="intel"&&(
+          <div className="scroll-area" style={{flex:1,overflowY:"auto",padding:"12px 12px 20px"}}>
+            <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".16em",marginBottom:12,fontFamily:"'Share Tech Mono',monospace"}}>📡 INTELLIGENCE CENTRE</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginBottom:14}}>
+              {[
+                {icon:"💹",title:"Trading Intel",    sub:"Live market analysis",col:"var(--green)",  q:"Search current GBP/USD EUR/USD XAU/USD conditions right now. Give me a full trading analysis with specific entry levels."},
+                {icon:"📊",title:"Market Scan",      sub:"Opportunities now",   col:"var(--gold)",   q:"Search what financial markets are moving right now. Where are the biggest opportunities today?"},
+                {icon:"🎬",title:"YouTube Trends",   sub:"What's viral now",    col:"var(--amber)",  q:"Search what's trending on YouTube Shorts for finance, trading, and money content right now. Top 10 video ideas with hooks."},
+                {icon:"🔍",title:"Lead Hunt",        sub:"Find clients",        col:"var(--blue)",   q:"Search for UK small businesses that are hiring or growing right now. Which ones need AI automation? Give me 10 specific targets."},
+                {icon:"🤖",title:"AI Landscape",     sub:"Latest tools",        col:"var(--orange)", q:"Search what new AI tools launched this week. What are competitors using? What should I be selling?"},
+                {icon:"📰",title:"News Brief",       sub:"What matters today",  col:"var(--text1)",  q:"Search top business and financial news today. What do I need to know? What creates trading opportunities?"},
+              ].map(item=>(
+                <button key={item.title} onClick={()=>{setSection("command");send(item.q);}} style={{background:"var(--dark1)",border:`1px solid var(--border)`,borderLeft:`3px solid ${item.col}`,borderRadius:10,padding:"12px 12px",cursor:"pointer",textAlign:"left",display:"flex",flexDirection:"column",gap:4}}>
+                  <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                    <span style={{fontSize:20}}>{item.icon}</span>
+                    <div>
+                      <div style={{fontSize:12,fontWeight:600,color:"var(--text1)"}}>{item.title}</div>
+                      <div style={{fontSize:9,color:"var(--text3)",fontFamily:"'Share Tech Mono',monospace"}}>{item.sub}</div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+            {/* Custom intel query */}
+            <Panel style={{padding:14}}>
+              <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".14em",marginBottom:10,fontFamily:"'Share Tech Mono',monospace"}}>CUSTOM SEARCH</div>
+              <div style={{display:"flex",gap:7}}>
+                <input id="intel-q" placeholder="Search anything..." style={{flex:1,background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text1)",padding:"9px 12px"}}/>
+                <Btn onClick={()=>{const q=document.getElementById("intel-q")?.value?.trim();if(q){setSection("command");send(q);}}} color="var(--amber)">Search</Btn>
+              </div>
+            </Panel>
+          </div>
+        )}
+
+        {/* ══ TASKS (Computer Use) ═════════ */}
+        {section==="tasks"&&(
+          <div className="scroll-area" style={{flex:1,overflowY:"auto",padding:"12px 12px 20px"}}>
+            <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".16em",marginBottom:12,fontFamily:"'Share Tech Mono',monospace"}}>⚡ AUTONOMOUS TASK ENGINE</div>
+
+            {/* Backend connection */}
+            {!backendToken?(
+              <Panel style={{padding:16,marginBottom:12}}>
+                <div style={{fontSize:11,color:"var(--amber)",marginBottom:10,fontWeight:600}}>Connect Backend for Autonomous Tasks</div>
+                {[{l:"Username",k:"reg_u",p:"Choose a username",t:"text"},{l:"API Key",k:"reg_k",p:"sk-ant-api03-...",t:"password"}].map(f=>(
+                  <div key={f.k} style={{marginBottom:9}}>
+                    <div style={{fontSize:9,color:"var(--text3)",marginBottom:4,fontFamily:"'Share Tech Mono',monospace"}}>{f.l}</div>
+                    <input id={f.k} type={f.t} placeholder={f.p} style={{width:"100%",background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text1)",padding:"9px 12px",boxSizing:"border-box"}}/>
+                  </div>
+                ))}
+                <Btn full disabled={taskBusy} onClick={async()=>{
+                  const u=document.getElementById("reg_u")?.value?.trim();const k=document.getElementById("reg_k")?.value?.trim();
+                  if(!u||!k)return;setTaskBusy(true);
+                  try{
+                    let r=await fetch(`${BACKEND}/auth/register`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,apiKey:k})});
+                    let d=await r.json();
+                    if(d.error){r=await fetch(`${BACKEND}/auth/login`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,apiKey:k})});d=await r.json();}
+                    if(d.token){db.set(SK.btoken,d.token);db.set(SK.buser,d.username||u);setBackendToken(d.token);setBackendUser(d.username||u);}
+                  }catch(e){alert("Error: "+e.message);}
+                  setTaskBusy(false);
+                }}>{taskBusy?"Connecting...":"Connect"}</Btn>
+              </Panel>
+            ):(
+              <div style={{background:"rgba(68,255,136,.06)",border:"1px solid rgba(68,255,136,.15)",borderRadius:10,padding:"9px 13px",marginBottom:12,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div><div style={{fontSize:10,color:"var(--green)",fontWeight:600}}>✓ Backend Connected</div><div style={{fontSize:9,color:"var(--text3)",fontFamily:"'Share Tech Mono',monospace"}}>{backendUser}</div></div>
+                <Btn size="sm" variant="ghost" color="var(--red)" onClick={()=>{db.set(SK.btoken,"");db.set(SK.buser,"");setBackendToken("");setBackendUser("");}}>Disconnect</Btn>
+              </div>
+            )}
+
+            {/* New task */}
+            {backendToken&&(
+              <Panel style={{padding:16,marginBottom:12}}>
+                <div style={{fontSize:10,color:"var(--amber)",marginBottom:10,fontWeight:600}}>+ New Autonomous Task</div>
+                {[{l:"Task Title",k:"title",p:"e.g. Complete Community Campus 60 hours",t:"text"},{l:"Description",k:"description",p:"Exactly what JARVIS should do step by step...",t:"text"},{l:"Website URL",k:"url",p:"https://communitycampus.online",t:"text"},{l:"Login Username",k:"username",p:"Your login email",t:"text"},{l:"Login Password",k:"password",p:"Your password",t:"password"}].map(f=>(
+                  <div key={f.k} style={{marginBottom:9}}>
+                    <div style={{fontSize:9,color:"var(--text3)",marginBottom:4,fontFamily:"'Share Tech Mono',monospace"}}>{f.l}</div>
+                    <input type={f.t} placeholder={f.p} value={f.k==="username"?newTask.credentials.username:f.k==="password"?newTask.credentials.password:newTask[f.k]} onChange={e=>{if(f.k==="username"||f.k==="password")setNewTask(p=>({...p,credentials:{...p.credentials,[f.k]:e.target.value}}));else setNewTask(p=>({...p,[f.k]:e.target.value}));}} style={{width:"100%",background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text1)",padding:"9px 12px",boxSizing:"border-box"}}/>
+                  </div>
+                ))}
+                <Btn full disabled={taskBusy} onClick={async()=>{
+                  if(!newTask.title||!newTask.description)return;setTaskBusy(true);
+                  try{const r=await fetch(`${BACKEND}/tasks/create`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${backendToken}`},body:JSON.stringify(newTask)});const d=await r.json();if(d.id){const updated=[d,...tasks];setTasks(updated);db.setJ(SK.tasks,updated);setNewTask({title:"",description:"",url:"",type:"general",credentials:{username:"",password:""}});}}catch(e){alert("Error: "+e.message);}
+                  setTaskBusy(false);
+                }}>{taskBusy?"Creating...":"Create & Queue Task"}</Btn>
+              </Panel>
+            )}
+
+            {/* Task list */}
+            {backendToken&&tasks.map((t,i)=>{
+              const sc={pending:"var(--amber)",running:"var(--green)",completed:"var(--green)",failed:"var(--red)"}[t.status]||"var(--text2)";
+              return(
+                <Panel key={t.id||i} style={{padding:13,marginBottom:9,borderLeft:`3px solid ${sc}`}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:7}}>
+                    <div><div style={{fontSize:13,fontWeight:600,color:"var(--text1)",marginBottom:3}}>{t.title}</div><div style={{display:"flex",gap:5,alignItems:"center"}}><div style={{width:5,height:5,borderRadius:"50%",background:sc,boxShadow:`0 0 5px ${sc}`}}/><Tag color={sc}>{t.status?.toUpperCase()}</Tag>{t.progress>0&&<span style={{fontSize:9,color:"var(--text3)"}}>{t.progress}%</span>}</div></div>
+                    <div style={{display:"flex",gap:5}}>
+                      {t.status==="pending"&&<Btn size="sm" onClick={async()=>{try{await fetch(`${BACKEND}/tasks/${t.id}/run`,{method:"POST",headers:{"Authorization":`Bearer ${backendToken}`}});setTasks(p=>p.map(x=>x.id===t.id?{...x,status:"running"}:x));}catch(e){alert(e.message);}}}>▶ Run</Btn>}
+                      {t.status==="running"&&<Btn size="sm" variant="ghost" onClick={async()=>{try{const r=await fetch(`${BACKEND}/tasks/${t.id}`,{headers:{"Authorization":`Bearer ${backendToken}`}});const d=await r.json();setTasks(p=>p.map(x=>x.id===t.id?d:x));}catch{}}}>↻</Btn>}
+                      <Btn size="sm" variant="ghost" color="var(--red)" onClick={()=>{const u=tasks.filter((_,j)=>j!==i);setTasks(u);db.setJ(SK.tasks,u);}}>×</Btn>
+                    </div>
+                  </div>
+                  {t.status==="running"&&<GoldBar value={t.progress||0} max={100} color="var(--green)" height={3}/>}
+                  {t.result&&<div style={{background:"var(--dark)",borderRadius:7,padding:"7px 10px",marginTop:7}}><div style={{fontSize:9,color:"var(--green)",marginBottom:2,fontFamily:"'Share Tech Mono',monospace"}}>RESULT</div><div style={{fontSize:10,color:"var(--text2)",lineHeight:1.6}}>{t.result.slice(0,200)}</div></div>}
+                  {t.logs?.slice(-3).map((l,j)=><div key={j} style={{fontSize:9,color:"var(--text3)",fontFamily:"'Share Tech Mono',monospace",marginTop:3}}>{l}</div>)}
+                </Panel>
+              );
+            })}
+
+            {/* Quick tasks */}
+            <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".14em",marginBottom:9,marginTop:4,fontFamily:"'Share Tech Mono',monospace"}}>QUICK TASK TEMPLATES</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+              {[
+                {icon:"🎓",label:"Community Campus",url:"https://communitycampus.online",desc:"Complete all available tests. Watch each video fully until the glowing star appears on the progress bar. Click Yes on confirmation popup. Click Continue button. Answer all multiple choice questions. Submit. Repeat until 60 hours completed."},
+                {icon:"📧",label:"Outreach Campaign",url:"https://gmail.com",desc:"Find 20 small UK businesses that could benefit from AI automation. Research their websites. Write personalised outreach emails for each. Send them."},
+                {icon:"🔍",label:"Competitor Research",url:"https://google.com",desc:"Research the top 5 forex signal services. Find their pricing, subscriber counts, content strategy, and weaknesses. Build a comparison report."},
+                {icon:"📊",label:"Lead Generation",url:"https://linkedin.com",desc:"Search LinkedIn for UK business owners who have posted about needing automation or saving time. Compile a list of 15 warm leads with their contact details."},
+              ].map(qt=>(
+                <button key={qt.label} onClick={()=>setNewTask({title:qt.label,description:qt.desc,url:qt.url,type:"course",credentials:{username:"",password:""}})} style={{background:"var(--dark1)",border:"1px solid var(--border)",borderRadius:10,padding:"11px 12px",cursor:"pointer",textAlign:"left",display:"flex",gap:8,alignItems:"center"}}>
+                  <span style={{fontSize:18}}>{qt.icon}</span>
+                  <span style={{fontSize:11,fontWeight:600,color:"var(--text1)"}}>{qt.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ══ BUILD ════════════════════════ */}
+        {section==="build"&&(
+          <div className="scroll-area" style={{flex:1,overflowY:"auto",padding:"12px 12px 20px"}}>
+            <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".16em",marginBottom:12,fontFamily:"'Share Tech Mono',monospace"}}>🔨 BUILD STUDIO</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginBottom:14}}>
+              {[
+                {icon:"🌐",title:"Landing Page",     sub:"Full HTML, deploy-ready",  col:"var(--gold)",  q:"Build me a complete production-ready landing page for a forex signal service. Dark premium design, email capture, 3 pricing tiers, full HTML inline CSS JS. Ready to deploy on Netlify."},
+                {icon:"📱",title:"Sales Funnel",      sub:"Multi-page conversion",    col:"var(--amber)", q:"Build a complete sales funnel for an AI automation agency. Landing page → lead capture → thank you page. Full HTML for each page."},
+                {icon:"🤖",title:"Automation Script", sub:"Python or JS",             col:"var(--green)",  q:"Write a complete automation script that finds small businesses on Google, extracts their contact details, and saves them to a CSV file. Full working code."},
+                {icon:"📊",title:"Dashboard",         sub:"Live data, dark theme",    col:"var(--blue)",  q:"Build a complete trading dashboard with live GBP/USD chart, P&L tracker, and trade journal. Full HTML with inline JS using free APIs."},
+                {icon:"✉️",title:"Email Sequence",    sub:"5-email sales flow",       col:"var(--orange)", q:"Write a complete 5-email sales sequence for an AI automation agency targeting small business owners. Subject lines, full body copy, CTAs. Make it convert."},
+                {icon:"📋",title:"Business Plan",     sub:"Full plan + financials",   col:"var(--text1)", q:"Search the market and build a complete business plan for a forex signal Telegram channel. Market analysis, pricing, growth strategy, 12-month revenue projections."},
+              ].map(item=>(
+                <button key={item.title} onClick={()=>{setSection("command");send(item.q);}} style={{background:"var(--dark1)",border:`1px solid var(--border)`,borderLeft:`3px solid ${item.col}`,borderRadius:10,padding:"12px 12px",cursor:"pointer",textAlign:"left",display:"flex",flexDirection:"column",gap:4}}>
+                  <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                    <span style={{fontSize:20}}>{item.icon}</span>
+                    <div><div style={{fontSize:12,fontWeight:600,color:"var(--text1)"}}>{item.title}</div><div style={{fontSize:9,color:"var(--text3)",fontFamily:"'Share Tech Mono',monospace"}}>{item.sub}</div></div>
+                  </div>
+                </button>
+              ))}
+            </div>
+            <Panel style={{padding:14}}>
+              <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".14em",marginBottom:10,fontFamily:"'Share Tech Mono',monospace"}}>CUSTOM BUILD REQUEST</div>
+              <textarea id="build-q" placeholder="Describe what you want JARVIS to build..." rows={3} style={{width:"100%",background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text1)",padding:"10px 12px",resize:"none",marginBottom:9,boxSizing:"border-box"}}/>
+              <Btn full color="var(--gold)" onClick={()=>{const q=document.getElementById("build-q")?.value?.trim();if(q){setSection("command");send(q);}}}>Build It</Btn>
+            </Panel>
+          </div>
+        )}
+
+        {/* ══ EMPIRE ══════════════════════ */}
+        {section==="empire"&&(
+          <div className="scroll-area" style={{flex:1,overflowY:"auto",padding:"12px 12px 20px"}}>
+            {/* Revenue summary */}
+            <Panel style={{marginBottom:12,padding:16,background:"linear-gradient(135deg,var(--dark2),var(--dark1))"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+                <Stat label="Monthly Revenue" value={`£${totalRev.toLocaleString()}`} color="var(--gold)" size="xl"/>
+                <div style={{textAlign:"right"}}>
+                  <div style={{fontSize:10,color:"var(--text3)",marginBottom:3,fontFamily:"'Share Tech Mono',monospace"}}>of £{empire.target.toLocaleString()}</div>
+                  <div style={{fontSize:18,fontWeight:700,color:totalRev/empire.target>=.7?"var(--green)":"var(--amber)",fontFamily:"'Orbitron',monospace"}}>{((totalRev/empire.target)*100).toFixed(0)}%</div>
+                </div>
+              </div>
+              <GoldBar value={totalRev} max={empire.target} color="var(--gold)" height={6}/>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginTop:12}}>
+                {[{l:"THIS MONTH",v:`£${empire.revenue.toLocaleString()}`,c:"var(--green)"},{l:"TARGET",v:`£${empire.target.toLocaleString()}`,c:"var(--amber)"},{l:"GAP",v:`£${Math.max(0,empire.target-empire.revenue).toLocaleString()}`,c:"var(--text2)"}].map(s=>(
+                  <div key={s.l} style={{background:"var(--dark3)",borderRadius:8,padding:"8px 10px"}}>
+                    <Stat label={s.l} value={s.v} color={s.c} size="sm"/>
+                  </div>
+                ))}
+              </div>
+              <div style={{marginTop:10,display:"flex",gap:7}}>
+                <Btn full variant="ghost" onClick={()=>setEditEmpire(true)}>Update Numbers</Btn>
+                <Btn full variant="ghost" color="var(--amber)" onClick={()=>{setSection("command");send("Full empire analysis. What are my top 5 actions this week to hit £10k/month? Be specific and direct.");}}>🧠 Analyse</Btn>
+              </div>
+            </Panel>
+
+            {/* Income streams */}
+            <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".14em",marginBottom:9,fontFamily:"'Share Tech Mono',monospace"}}>INCOME STREAMS</div>
+            {[
+              {icon:"📊",name:"Forex Signal Service",    stage:"build",    rev:"£0",    target:"£2,000", q:"Build me a complete forex signal service. Telegram channel setup, landing page, pricing strategy, and how to get first 10 subscribers this week."},
+              {icon:"🎓",name:"Trading Course",           stage:"idea",     rev:"£0",    target:"£3,000", q:"Research the best platform to sell a forex trading course. What's the minimum viable product? Build me the sales page."},
+              {icon:"🤖",name:"Automation Agency",        stage:"ready",    rev:"£0",    target:"£5,000", q:"I want to sell AI automation services to small businesses. Build me the pitch deck, service packages, pricing, and outreach strategy to get first client this week."},
+              {icon:"▶",name:"YouTube Affiliate",         stage:"active",   rev:"£0",    target:"£1,000", q:"Search the best affiliate programs for finance YouTube channels right now. Which pays most per signup? How do I add affiliate links effectively?"},
+            ].map(stream=>{
+              const stCol={active:"var(--green)",ready:"var(--amber)",build:"var(--blue)",idea:"var(--text3)"}[stream.stage];
+              return(
+                <Panel key={stream.name} style={{marginBottom:9,padding:13,borderLeft:`3px solid ${stCol}`}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+                    <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                      <span style={{fontSize:20}}>{stream.icon}</span>
+                      <div><div style={{fontSize:12,fontWeight:600,color:"var(--text1)"}}>{stream.name}</div><Tag color={stCol}>{stream.stage.toUpperCase()}</Tag></div>
+                    </div>
+                    <div style={{textAlign:"right"}}>
+                      <div style={{fontSize:13,fontWeight:700,color:"var(--gold)",fontFamily:"'Orbitron',monospace"}}>{stream.rev}</div>
+                      <div style={{fontSize:9,color:"var(--text3)"}}>→ {stream.target}</div>
+                    </div>
+                  </div>
+                  <Btn size="sm" variant="ghost" onClick={()=>{setSection("command");send(stream.q);}}>Launch Strategy →</Btn>
+                </Panel>
+              );
+            })}
+
+            {/* Goals */}
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:9,marginTop:4}}>
+              <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".14em",fontFamily:"'Share Tech Mono',monospace"}}>🎯 GOALS</div>
+              <Btn size="sm" variant="ghost" onClick={()=>setShowGoalForm(p=>!p)}>+ Add</Btn>
+            </div>
+            {showGoalForm&&(
+              <Panel style={{padding:14,marginBottom:10}}>
+                {[{l:"Goal",k:"name",t:"text",p:"e.g. First £10k month"},{l:"Target £",k:"target",t:"number",p:"10000"},{l:"Current £",k:"current",t:"number",p:"0"},{l:"Target Date",k:"date",t:"date",p:""},{l:"Daily Rate £",k:"rate",t:"number",p:"100"}].map(f=>(
+                  <div key={f.k} style={{marginBottom:9}}>
+                    <div style={{fontSize:9,color:"var(--text3)",marginBottom:4,fontFamily:"'Share Tech Mono',monospace"}}>{f.l}</div>
+                    <input type={f.t} value={newGoal[f.k]} placeholder={f.p} onChange={e=>setNewGoal(p=>({...p,[f.k]:f.t==="number"?parseFloat(e.target.value)||0:e.target.value}))} style={{width:"100%",background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text1)",padding:"9px 12px",boxSizing:"border-box"}}/>
+                  </div>
+                ))}
+                <div style={{display:"flex",gap:7}}>
+                  <Btn full variant="ghost" onClick={()=>setShowGoalForm(false)}>Cancel</Btn>
+                  <Btn full onClick={()=>{if(!newGoal.name)return;const g=[...goals,{...newGoal,id:Date.now()}];db.setJ(SK.goals,g);setGoals(g);setShowGoalForm(false);setNewGoal({name:"",target:10000,current:0,date:"",rate:100});}}>Save</Btn>
+                </div>
+              </Panel>
+            )}
+            {goals.map((g,i)=>{
+              const pct=Math.min(g.current/g.target*100,100);
+              const dLeft=g.date?Math.max(0,Math.ceil((new Date(g.date)-new Date())/86400000)):null;
+              const need=dLeft?((g.target-g.current)/dLeft).toFixed(0):null;
+              const onTrack=!need||g.rate>=need*.9;
+              return(
+                <Panel key={g.id||i} style={{marginBottom:9,padding:13,borderLeft:`3px solid ${onTrack?"var(--green)":"var(--amber)"}`}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:7}}>
+                    <div style={{fontSize:13,fontWeight:600}}>{g.name}</div>
+                    <div style={{display:"flex",gap:5,alignItems:"center"}}>
+                      <Tag color={onTrack?"var(--green)":"var(--amber)"}>{onTrack?"ON TRACK":"PUSH"}</Tag>
+                      <button onClick={()=>{const u=goals.filter((_,j)=>j!==i);db.setJ(SK.goals,u);setGoals(u);}} style={{background:"none",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:14}}>×</button>
+                    </div>
+                  </div>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                    <span style={{fontSize:10,color:"var(--text2)",fontFamily:"'Share Tech Mono',monospace"}}>£{g.current} / £{g.target}</span>
+                    <span style={{fontSize:11,fontWeight:700,color:onTrack?"var(--green)":"var(--amber)",fontFamily:"'Orbitron',monospace"}}>{pct.toFixed(0)}%</span>
+                  </div>
+                  <GoldBar value={g.current} max={g.target} color={onTrack?"var(--green)":"var(--amber)"} height={5}/>
+                  {dLeft!==null&&(
+                    <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6,marginTop:9}}>
+                      {[{l:"DAYS",v:dLeft,c:"var(--text1)"},{l:"NEED/DAY",v:`£${need||0}`,c:"var(--text2)"},{l:"MY RATE",v:`£${g.rate}`,c:onTrack?"var(--green)":"var(--red)"}].map(s=><div key={s.l} style={{background:"var(--dark3)",borderRadius:8,padding:"7px 9px"}}><Stat label={s.l} value={s.v} color={s.c} size="sm"/></div>)}
+                    </div>
+                  )}
+                </Panel>
+              );
+            })}
+
+            {/* Overnight mode */}
+            <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".14em",marginBottom:9,marginTop:4,fontFamily:"'Share Tech Mono',monospace"}}>🌙 OVERNIGHT OPERATIONS</div>
+            <Panel style={{padding:16,marginBottom:12,border:`1px solid ${overnight?"rgba(245,166,35,.3)":"var(--border)"}`,boxShadow:overnight?"0 0 30px rgba(245,166,35,.08)":"none",transition:"all .5s"}}>
+              {overnight&&oStart&&<OvernightTimer start={oStart} checks={checks}/>}
+              {!overnight&&<div style={{fontSize:11,color:"var(--text2)",lineHeight:1.8,marginBottom:12,textAlign:"center"}}>JARVIS monitors markets every 30 minutes.<br/>Report ready when you wake up.</div>}
+              <Btn full size="lg" color={overnight?"var(--orange)":"var(--gold)"} style={{marginTop:overnight?14:0}} onClick={()=>setOvernight(p=>!p)}>
+                {overnight?"⏹ STOP OVERNIGHT MODE":"🌙 START OVERNIGHT MODE"}
+              </Btn>
+            </Panel>
+
+            {/* Edit empire modal */}
+            {editEmpire&&(
+              <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.85)",zIndex:100,display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
+                <div className="im-panel" style={{borderRadius:"16px 16px 0 0",padding:20,width:"100%",maxWidth:600}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:13}}>
+                    <span style={{fontSize:13,fontWeight:700}}>Update Empire Numbers</span>
+                    <button onClick={()=>setEditEmpire(false)} style={{background:"none",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:18}}>×</button>
+                  </div>
+                  {[{l:"Monthly Revenue £",k:"revenue",t:"number"},{l:"Target £/month",k:"target",t:"number"}].map(f=>(
+                    <div key={f.k} style={{marginBottom:9}}>
+                      <div style={{fontSize:9,color:"var(--text3)",marginBottom:4,fontFamily:"'Share Tech Mono',monospace"}}>{f.l}</div>
+                      <input type={f.t} value={empire[f.k]||0} onChange={e=>setEmpire(p=>({...p,[f.k]:parseFloat(e.target.value)||0}))} style={{width:"100%",background:"var(--dark2)",border:"1px solid var(--border2)",borderRadius:8,color:"var(--text1)",padding:"9px 12px",boxSizing:"border-box"}}/>
+                    </div>
+                  ))}
+                  <div style={{display:"flex",gap:7,marginTop:12}}>
+                    <Btn full variant="ghost" onClick={()=>setEditEmpire(false)}>Cancel</Btn>
+                    <Btn full onClick={()=>{db.setJ(SK.empire,empire);setEditEmpire(false);}}>Save</Btn>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ══ MEMORY ══════════════════════ */}
+        {section==="memory"&&(
+          <div className="scroll-area" style={{flex:1,overflowY:"auto",padding:"12px 12px 20px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+              <div>
+                <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".14em",fontFamily:"'Share Tech Mono',monospace"}}>🧠 MEMORY BANK</div>
+                <div style={{fontSize:11,color:"var(--text2)",marginTop:2}}>{facts.length} permanent facts stored</div>
+              </div>
+              <Btn size="sm" variant="ghost" color="var(--red)" onClick={()=>{if(window.confirm("Clear all memory?")){db.setJ(SK.facts,[]);db.setJ(SK.sessions,[]);setFacts([]);setSessions([]);}}}>Clear All</Btn>
+            </div>
+            {facts.length===0&&(
+              <div style={{textAlign:"center",padding:"40px 0",color:"var(--text3)"}}>
+                <div style={{fontSize:36,marginBottom:8}}>🧠</div>
+                <div style={{fontSize:12,color:"var(--text2)",marginBottom:4}}>No memories yet</div>
+                <div style={{fontSize:10,fontFamily:"'Share Tech Mono',monospace"}}>JARVIS extracts and stores facts from every conversation automatically</div>
+              </div>
+            )}
+            {facts.map((f,i)=>(
+              <div key={i} className="fade-up" style={{background:"var(--dark1)",border:"1px solid var(--border)",borderLeft:"2px solid var(--amber)",borderRadius:10,padding:"9px 13px",marginBottom:7,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:12,color:"var(--text1)",lineHeight:1.6}}>{f.fact}</div>
+                  <div style={{fontSize:9,color:"var(--text3)",marginTop:2,fontFamily:"'Share Tech Mono',monospace"}}>{new Date(f.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</div>
+                </div>
+                <button onClick={()=>{const u=facts.filter((_,j)=>j!==i);db.setJ(SK.facts,u);setFacts(u);}} style={{background:"none",border:"none",color:"var(--text3)",cursor:"pointer",fontSize:14,marginLeft:9,flexShrink:0}}>×</button>
+              </div>
+            ))}
+            {sessions.length>0&&(
+              <>
+                <div style={{height:1,background:"var(--border)",margin:"14px 0"}}/>
+                <div style={{fontSize:9,color:"var(--text3)",letterSpacing:".14em",marginBottom:9,fontFamily:"'Share Tech Mono',monospace"}}>SESSION HISTORY ({sessions.length})</div>
+                {[...sessions].reverse().slice(0,6).map((s,i)=>(
+                  <div key={i} style={{background:"var(--dark2)",borderRadius:9,padding:"9px 13px",marginBottom:7}}>
+                    <div style={{fontSize:9,color:"var(--amber)",marginBottom:3,fontFamily:"'Share Tech Mono',monospace"}}>{new Date(s.date).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div>
+                    <div style={{fontSize:11,color:"var(--text2)",lineHeight:1.6}}>{s.summary}</div>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(React.createElement(JarvisIronMan));
+</script>
+</body>
+</html>
